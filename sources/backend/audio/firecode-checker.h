@@ -32,9 +32,15 @@ public:
 		~firecodeChecker();
 // error detection. x[0-1] contains parity, x[2-10] contains data
 // return true if firecode check is passed
+	typedef 
+	   struct {
+	   bool correct;
+	   bool corrected;
+	} Result;
 	bool	check		(const uint8_t *);
-	bool	checkAndCorrect	(uint8_t *);
+	Result	checkAndCorrect	(uint8_t *);
 
+	
 private:
 	void	fillSyndromeTable	();
 	uint16_t crc16			(const uint8_t *);

@@ -34,8 +34,9 @@
 //	The code is taken from the eti-backend and integrated here.
 //	eti frames are described in ETS 300 799 (Figure 5)
 //
-//	Note that the ofdmProcessor calls indirectly, through the FIC handler,
-//	the fib decoder, while the etiProcessor calls fibDecoder directly
+//	Note that the ofdmProcessor calls the FIB decoder indirectly,
+//	through the FIC handler, while the etiProcessor calls
+//	fibDecoder directly
 //	It may be worthwhile to have the ofdmProcessor include the
 //	FIC processing, such that the ofdmProcessor calls the fibDecoder
 //	functions directly and a while bunch of function definitions
@@ -129,7 +130,7 @@ std::vector<uint8_t>
 }
 
 void	etiProcessor::getFreqs		(uint32_t SId,
-                                                   std::vector<uint32_t> &fl) {
+                                             std::vector<uint32_t> &fl) {
 	my_fibDecoder. getFreqs (SId, fl);
 }
 

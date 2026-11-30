@@ -82,6 +82,7 @@ int32_t	res;
 	   return;
 	for (uint16_t i = 0; i < len / 8; i ++)
 	   buffer [i] = getBits (data, 8 * i, 8);
+	
 	res = DAB_DATAGROUP_DECODER_putData (theDecoder, len / 8, buffer);
 	if (res < 0)
 	   return;

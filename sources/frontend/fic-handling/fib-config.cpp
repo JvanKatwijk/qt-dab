@@ -78,7 +78,7 @@ bool	fibConfig::in_FIG08_stack (const FIG08 &el) {
 
 bool	fibConfig::in_FIG013_stack (const FIG013 &el) {
 	for (auto &f: FIG013_stack)
-	   if (f.SId == el. SId)
+	   if ((f.SId == el. SId) && (f. SCIds == el. SCIds))
 	      return true;
 	return false;
 }

@@ -38,6 +38,8 @@
 #include	"pad-handler.h"
 #include	"bitWriter.h"
 
+#include	"firecode-checker.h"
+
 //static int	totalErrorLines = 0;
 //static int	totalRepairs	= 0;
 //static	int	teller = 0;
@@ -119,13 +121,12 @@
 void	mp4Processor::addtoFrame (const std::vector<uint8_t> &V) {
 int16_t	nbits	= 24 * bitRate;
 int16_t nbytes	= nbits / 8;
-uint8_t	temp	= 0;
 
 	if (stopWorking)
 	   return;
 	locker. lock ();
 	for (int i = 0; i < nbytes; i ++) {	// in bytes
-	   temp = 0;
+	   uint8_t temp = 0;
 	   for (int j = 0; j < 8; j ++)
 	      temp = (temp << 1) | (V [i * 8 + j] & 01);
 	   frameBytes [blockFillIndex * nbytes + i] = temp;
@@ -134,7 +135,6 @@ uint8_t	temp	= 0;
 	blocksInBuffer ++;
 	blockFillIndex = (blockFillIndex + 1) % 5;
 	frameCount ++;
-//
 /**
   *	we take the last five blocks to look at
   */
@@ -153,7 +153,12 @@ uint8_t	temp	= 0;
 //
 //	Thanks to the "healing"  checkAndCorrect function, we
 //	do not need to apply a RS before testing
-	if (!fc. checkAndCorrect (&frameBytes [blockFillIndex * nbytes])) {
+	firecodeChecker::Result r =
+	           fc. checkAndCorrect (&frameBytes [blockFillIndex * nbytes]);
+//	if (r. corrected)
+//	   fprintf (stderr, "correction applied\n");
+	if (!r. correct && !r. corrected) {
+//	   fprintf (stderr, "unrecoverable\n");
 	   blocksInBuffer = 4;	
 	   locker. unlock ();
 	   return;

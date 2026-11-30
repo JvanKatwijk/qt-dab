@@ -27,7 +27,6 @@
 #include	<cstring>
 #include	<cstdint>
 #include	<vector>
-//#include	"mot-object.h"
 #include	"mot-handler.h"
 #include	"tdc-datahandler.h"
 #include	"journaline-controller.h"
@@ -50,14 +49,14 @@ struct DL2_base {
 	struct DL2_object entity [4];
 };
 
-	
 class	padHandler: public QObject {
 Q_OBJECT
 public:
 			padHandler		(RadioInterface *,
 	                                         uint32_t,	// SId
 	                                         int16_t,	// AppType
-	                                         bool);
+	                                         bool		// background
+	                                        );
 			~padHandler		();
 	void		processPAD		(const uint8_t *,
 	                                         int16_t, uint8_t, uint8_t);
@@ -74,6 +73,7 @@ private:
 	                                             int16_t, uint8_t);
 	void		new_MSC_element		(const std::vector<uint8_t> &);
 	void		add_MSC_element		(const std::vector<uint8_t> &);
+
 	void		dispatch_MSC_segment	(const std::vector<uint8_t> &);
 	void		process_mot		(const std::vector<uint8_t> &);
 	void		process_tdc		(const std::vector<uint8_t> &);

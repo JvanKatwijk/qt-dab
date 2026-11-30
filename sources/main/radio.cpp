@@ -201,7 +201,7 @@ char	LABEL_STYLE [] = "color:lightgreen";
 QString h;
 
 	theQSettings			= Si;
-	theFrontendHandler			= nullptr;
+	theFrontendHandler		= nullptr;
 	this	-> fmFrequency		= fmFreq;
 	this	-> dlTextFile		= nullptr;
 	this	-> thecopyrightLabel	= nullptr;
@@ -1091,7 +1091,7 @@ void	RadioInterface::handle_motObject (QByteArray	result,
 }
 
 void	RadioInterface::process_epgData (const QString &objectName,	
-	                                 const QByteArray &result) {
+	                                      const QByteArray &result) {
 std::vector<uint8_t> epgData (result. begin(), result. end());
 QDomDocument epgDocument;
 uint8_t docType	= theEpgCompiler. process_epg (epgDocument,
@@ -1111,10 +1111,8 @@ uint8_t docType	= theEpgCompiler. process_epg (epgDocument,
 	QString temp = path_for_epg +
 	                   QString::number (channel. Eid, 16). toUpper () + "/";
 	temp = QDir::toNativeSeparators (temp);
+	checkDir (temp);
 	theName  = temp + theName;
-	if (!QDir (temp). exists ())
-	   QDir (). mkpath (temp);	
-
 	QFile file (QDir::toNativeSeparators (theName));
 	if (file. open (QIODevice::WriteOnly | QIODevice::Text)) { 
 	   QTextStream stream (&file);
@@ -1134,8 +1132,10 @@ bool	ok	= false;
 QString env;
 QString realName;
 int base	= motName. lastIndexOf (QChar ('/'));
+
 	for (int i = 0; i <= base; i ++)
 	   env. push_back (motName. at (i));
+
 	for (int i = base + 1; i < motName. size (); i ++)
 	   realName . push_back (motName. at (i));
 	int dotat	= realName. lastIndexOf (".");
@@ -1238,14 +1238,18 @@ const char *type;
 	}
 
 	if (theFrontendHandler	-> is_SPI (SId)) {
-	   QString path		= slidePath (true, SId, pictureName);
-	   if (std::filesystem::exists (path. toLatin1 (). data ())) {
-	      theLogger. log ("file exists ", path);
+	   QString fileName	= slidePath (true, SId, pictureName);
+	   int lastSlash	= fileName. lastIndexOf ("/");
+	   QString path		= fileName. left (lastSlash);
+	   fileName =  QDir::toNativeSeparators (fileName);
+	   checkDir (path);
+	   if (std::filesystem::exists (fileName. toLatin1 (). data ())) {
+	      theLogger. log ("file exists ", fileName);
 //	      fprintf (stderr, "file %s exists already\n", 
 //	                            path. toLatin1 (). data ());
 	   }
 	   else {
-	      FILE *x = fopen (path. toUtf8 (). data (), "w+b");
+	      FILE *x = fopen (fileName. toUtf8 (). data (), "w+b");
 	      if (x != nullptr) {
 	         theLogger. log ("slide written", pictureName);
 	         (void)fwrite (motData. data (), 1,
@@ -1263,8 +1267,7 @@ const char *type;
 	if (dirs || ((value_i (theQSettings, CONFIG_HANDLER,
 	                           SAVE_SLIDES_SETTING, 0) != 0) &&
 	                                      (!path_for_slides. isEmpty ()))) {
-	   QString thePath	= slidePath (dirs, SId, pictureName);
-	   QString pict		= thePath + pictureName;
+	   QString pict		= slidePath (dirs, SId, pictureName);
 	   if (std::filesystem::exists (pict. toLatin1 (). data ())) {
 	      theLogger. log ("file exists ", pict);
 	      fprintf (stderr, "file %s exists already\n", 

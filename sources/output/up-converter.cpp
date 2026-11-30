@@ -45,11 +45,12 @@ float	sum = 0;
 	   kernel [i] = 0;
 
 	for (int i = 0; i < realSize; i ++) {
-	   if (i == firSize / 2)
+	   if (i == realSize / 2)
 	      temp [i] = 2 * M_PI * frequency;
 	   else
 	      temp [i] =
-	        sin (2 * M_PI * frequency * (i - realSize / 2)) / (i - realSize / 2);
+	        sin (2 * M_PI * frequency * (i - realSize / 2)) /
+	                                         (i - realSize / 2);
 	   //      Blackman window
 	   temp [i]  *= (0.42 -
 	                0.5 * cos (2 * M_PI * (float)i / realSize) +

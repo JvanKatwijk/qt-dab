@@ -24,6 +24,7 @@
 #include	"pad-handler.h"
 #include	<cstring>
 #include	"radio.h"
+#include        "bit-extractors.h"
 #include	"crc-handlers.h"
 #include	"charsets.h"
 #include	"mot-object.h"
@@ -519,7 +520,8 @@ int32_t	currentLength = msc_dataGroupBuffer. size();
 	   show_mothandling (false);
 	}
 }
-
+//
+//	Based on the appType (contentType), a processor is selected
 void	padHandler::dispatch_MSC_segment (const std::vector<uint8_t> &data) {
 static uint8_t bits [] = {
         0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01
@@ -531,56 +533,82 @@ int32_t	size	= data. size () < (uint32_t)dataGroupLength ?
 	if (backgroundFlag)
 	   return;
 //
-//	The motHandler 
-//	* needs segments with one bit per byte
+//	The various handlers
+//	* need segments packed as vector with one bit per byte
 //	* corrected length
 
 	if (size < 2) {
 	   qWarning () << "build_MSC_segment: data size < 2\n";
 	   return;
 	}
-	
+//
+//	The data is given here packed, while the various processors
+//	expect unpacked, i.e. one bit per byte
 	std::vector<uint8_t> unpacked_data (8 * size);
 	
 	for (int i = 0; i < size; i ++) {
 	   for (int j = 0; j < 8; j ++)
 	      unpacked_data [8 * i + j] = (data [i] & bits [j]) == 0 ? 0 : 1;
 	}
+//
+//	uint8_t extensionFlag	= getBits_1 (unpacked_data. data (), 0);
+//	uint8_t crcFlag		= getBits_1 (unpacked_data. data (), 1);
+	uint8_t segmentFlag	= getBits_1 (unpacked_data. data (), 2);
+	uint8_t userAccess	= getBits_1 (unpacked_data. data (), 3);
+	uint8_t datagroup	= getBits_4 (unpacked_data. data (), 4);
+	uint8_t continuity	= getBits_4 (unpacked_data. data (), 8);
+//	uint8_t repetition	= getBits_4 (unpacked_data. data (), 12);
 
-	switch (contentType) {
-	   case 0x000:		// Reserved for future defintion
-	   case 0x001:		// Not used
-	      break;
-	   case 0x002:		// Slideshow
-	      show_mothandling (true);
-	      process_mot	(unpacked_data);
-	      break;
-	   case 0x003:		// Not used
-	      break;
-	   case 0x004:		// TPEG
-	      process_tdc	(unpacked_data);
-	      show_mothandling (false);
-	      break;
-	   case 0x005:		// Not used
-	   case 0x006:		// Not used
-	   case 0x007:		// SPI, assumed to be in a separate service
-	      break;
-	   case 0x008:		// Not used
-	   case 0x009:		// DMB
-	      break;
-	   case 0x00a:		// not used
-	   case 0x00b:		// not used
-	   case 0x00c:		// not used
-	   case 0x00d:		// Filecasting, not (yet) supported
-	   case 0x00e:		// FIS, not (yet) supported
-	      break;
-	   case 0x44a:		// journaline
-	      process_journaline (unpacked_data);
-	      show_mothandling (false);
-	      break;
-	   default:		// All reserved for future definition
-	      break;
+//
+//	Regardless of the contenttype, the PAD may contain slide data
+//	so, we look at both the contentType (appType) and the
+//	datagroup type
+	if ((datagroup == 3) || (datagroup == 4)) {
+	   show_mothandling (true);
+	   process_mot (unpacked_data);
 	}
+	else
+	if ((contentType == 0x44a) &&
+	     ((datagroup == 0) || (datagroup == 6))) {
+	   process_journaline (unpacked_data);
+	}
+//	switch (contentType) {
+//	   case 0x000:		// Reserved for future defintion
+//	   case 0x001:		// Not used
+//	      break;
+//	   case 0x002:		// Slideshow
+//	      show_mothandling (true);
+////	      process_mot	(unpacked_data);
+//	      break;
+//	   case 0x003:		// Not used
+//	      break;
+//	   case 0x004:		// TPEG
+//	      process_tdc	(unpacked_data);
+//	      show_mothandling (false);
+//	      break;
+//	   case 0x005:		// Not used
+//	   case 0x006:		// Not used
+//	   case 0x007:		// SPI, assumed to be in a separate service
+//	      break;
+//	   case 0x008:		// Not used
+//	   case 0x009:		// DMB
+//	      break;
+//	   case 0x00a:		// not used
+//	   case 0x00b:		// not used
+//	   case 0x00c:		// not used
+//	   case 0x00d:		// Filecasting, not (yet) supported
+//	   case 0x00e:		// FIS, not (yet) supported
+//	      break;
+//	   case 0x44a:		// journaline
+//	      if ((segmentFlag != 0) || (userAccess != 0) ||
+//	          ((datagroup != 0) && (datagroup != 6)))
+//	             break;
+//	      process_journaline (unpacked_data);
+//	      show_mothandling (false);
+//	      break;
+//	   default:		// All reserved for future definition
+//	      break;
+//	}
 }
 
 //	is

@@ -22,7 +22,6 @@
  *
  * 	File reader:
  *	For eti files
- *	dabsticks 
  */
 
 #include	<QFileDialog>

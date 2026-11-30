@@ -46,7 +46,7 @@ const uint8_t pattern [124] = {
 };
 //	g (x) = (x^11 + 1) (x^5+x^3+x^2+x+1)
 //	      = 1+x+x^2+x^3+x^5+x^11+x^12+x^13+x^14+x^16
-//const uint8_t firecodeChecker::g [16] = { 
+//	const uint8_t firecodeChecker::g [16] = { 
 //	      1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0};
 //	0xF81D
 
@@ -127,7 +127,7 @@ int  bit;
 	}
 }
 
-//	x[0-1] contains parity, x[2-10] contains data
+//	x [0-1] contains parity, x [2-10] contains data
 uint16_t  firecodeChecker::crc16 (const uint8_t *x) {
 uint16_t crc = 0;
 
@@ -150,18 +150,18 @@ bool	firecodeChecker::check (const uint8_t *x) {
 
 //	return true if firecode check is passed OR 
 //	an  error burst up to 6 bits was corrected
-bool	firecodeChecker::checkAndCorrect (uint8_t  *x) {
+firecodeChecker::Result	firecodeChecker::checkAndCorrect (uint8_t  *x) {
 uint16_t syndrome = crc16 (x);
 
 	if (syndrome == 0) // no error
-	   return true;
+	   return {true, false};
 
 	uint8_t error = syndromeTable [syndrome] & 0xff;
 	if (error != 0) {
 	   int bit = syndromeTable [syndrome] >> 8;
 	   x [bit / 8]		^= error >> (bit % 8);
 	   x [bit / 8 + 1]	^= error << (8 - (bit % 8));
-	   return true;
+	   return {true, true};
 	}
-	return false;
+	return {false, false};
 }
