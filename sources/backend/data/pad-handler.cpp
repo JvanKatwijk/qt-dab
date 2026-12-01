@@ -270,8 +270,8 @@ std::vector<uint8_t> data;		// for the local addition
 	         case  9:
 	         case 10:
 	         case 11:
-//	            fprintf (stderr, "User defined application type %d\n",
-//	                                                  last_appType);
+	            fprintf (stderr, "User defined application type %d\n",
+	                                                  last_appType);
 	            break;
 	
 	         case 12:   // MOT, start of MSC data group
@@ -325,10 +325,8 @@ std::vector<uint8_t> data;		// for the local addition
 
 	   switch (appType) {
 	      default:
-	         return; // sorry, we do not handle this
-
 	      case 1:	//
-//	         qWarning () <<  "unsupported mode in Pad\n";
+	         qWarning () <<  "unsupported mode in Pad\n";
 	         return;
 	      case 2:	// Dynamic label segment, start of X-PAD data group
 	      case 3:	// Dynamic label segment, continuation of X-PAD data group
@@ -336,10 +334,14 @@ std::vector<uint8_t> data;		// for the local addition
 	                        data. size(), CI_table [i]);
 	         break;
 
+//
+//	Unfortunately, the appType is neither defined in the DAB standard
+//	nor in the journaline spec,
+	      case 4:	// start of MSCdatagroup for journaline
 	      case 12:	 // start of MSCdataGroup
 	         new_MSC_element (data);
 	         break;
-
+              case 5:	// continuation for an MSCdataGroup
  	      case 13:	 // continuation of MSC data group
 	         add_MSC_element (data);
 	         break;
@@ -572,6 +574,7 @@ int32_t	size	= data. size () < (uint32_t)dataGroupLength ?
 	     ((datagroup == 0) || (datagroup == 6))) {
 	   process_journaline (unpacked_data);
 	}
+	
 //	switch (contentType) {
 //	   case 0x000:		// Reserved for future defintion
 //	   case 0x001:		// Not used

@@ -77,7 +77,6 @@ int length	= v [index + 1];
 //
 	epgCompiler::epgCompiler	(errorLogger *theLogger) {
 	this -> theErrorLogger = theLogger;
-	fprintf (stderr, "call to epg compiler\n");
 }
 
 	epgCompiler::~epgCompiler	() {

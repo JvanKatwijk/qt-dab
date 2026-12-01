@@ -34,7 +34,8 @@ Table of Contents
 
 What is new in Qt-DAB-7.4.1.0
 ======================================================================
-In Qt-DAB-7.4.1.0 some internal changes were makem mainly related to PAD handling.
+In Qt-DAB-7.4.1.0 some internal changes were makem mainly related to PAD handling. PAD hanling was revisited and is now able to process MSCdatagroups for journaline.
+
 In Qt-DAB-7.4.0.0 a major change was made wrt to eti handling. While generating eti files was increaded for quite some time, reading eti files was delegated to the eti backend in the eti-stuff repository or by using other programs.
 In Qt-DAB-7.4.0.0 reading and processing eti files is implemented,
 The file selector (in the device list) now contains and entry for "eti" files.

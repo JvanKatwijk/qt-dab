@@ -317,116 +317,116 @@ unsigned char* NMLFactory::getNextSection( const unsigned char*& p, unsigned sho
 /// @param rno                 raw NML object
 /// @param EscapeCodeHandler   handler for NML escape codes
 /// @return  pointer to created NML news object (delete after use!)
-NML* NMLFactory::CreateNML( const NML::RawNewsObject_t& rno, const NMLEscapeCodeHandler* EscapeCodeHandler )
-{
-    NML*           n          = new NML();
-    char           buf[256];
-    char*          error      = &buf[0];
-    std::string    tmp_string;
-    unsigned char* pure_text;
+NML* NMLFactory::CreateNML (const NML::RawNewsObject_t& rno,
+	                    const NMLEscapeCodeHandler* EscapeCodeHandler ) {
+NML	 *n	= new NML();
+char	buf [256];
+char	*error	= &buf[0];
+std::string    tmp_string;
+unsigned char* pure_text;
 
-    // at least header needs to be present
-    if( rno.nml_len < 4 )
-    {
-        sprintf( error, "Error: NML has only %u bytes", rno.nml_len );
-        n->SetErrorDump( 0x0815, rno, error );
-        return n;
-    }
+//	at least header needs to be present
+	if (rno. nml_len < 4) {
+	   sprintf( error, "Error: NML has only %u bytes", rno.nml_len );
+	   n -> SetErrorDump (0x0815, rno, error);
+	   return n;
+	}
 
-    // extract object id
-    n->_news.object_id = static_cast<unsigned short>( (rno.nml[0]<<8) + rno.nml[1] );
+//	extract object id
+	n -> _news. object_id =
+	        static_cast<unsigned short>( (rno.nml[0]<<8) + rno.nml[1] );
 
-    // check for reserved object types
-    if( ( ( rno.nml[2] >> 5 ) == 0 ) || ( ( rno.nml[2] >> 5 ) > NML::LIST ) )
-    {
-        sprintf( error, "Error: NML has illegal object type 0x%02x", rno.nml[2] >> 5 );
-        n->SetErrorDump( n->_news.object_id, rno, error );
-        return n;
-    }
+//	check for reserved object types
+	if (((rno. nml [2] >> 5) == 0 ) ||
+	         ((rno.nml[2] >> 5) > NML::LIST)) {
+ 	   sprintf (error, "Error: NML has illegal object type 0x%02x",
+	                                                rno.nml [2] >> 5);
+	   n -> SetErrorDump (n ->_news.object_id, rno, error);
+	   return n;
+	}
 
-    // extract further header data: object_id, static, compressed, revision
-    n->_news.object_type    = static_cast< NML::object_type_t >( rno.nml[2] >> 5 );
-    n->_news.static_flag    = (rno.nml[2] & 0x10) != 0;
-    bool compressed_flag    = (rno.nml[2] & 0x08) != 0;
-    n->_news.revision_index = static_cast< unsigned char >( rno.nml[2] & 0x07 );
-    unsigned short len      = rno.nml_len - NML::NML_NR_OF_HEADER_BYTES;
+//	extract further header data: object_id, static, compressed, revision
+	n -> _news.object_type	=
+	             static_cast <NML::object_type_t>(rno. nml [2] >> 5);
+	n -> _news.static_flag	= (rno. nml [2] & 0x10) != 0;
+	bool compressed_flag	= (rno.nml[2] & 0x08) != 0;
+	n-> _news.revision_index =
+	             static_cast <unsigned char>(rno.nml[2] & 0x07);
+	unsigned short len	= rno. nml_len - NML::NML_NR_OF_HEADER_BYTES;
 
-    // extended header checks
-    if( rno.extended_header_len > len )
-    {
-        sprintf( error, "Error: NML extended header too big (%u>%u)", rno.extended_header_len, len );
-        n->SetErrorDump( n->_news.object_id, rno, error );
-        return n;
-    }
-    len -= rno.extended_header_len;
-    const unsigned char* pStart = rno.nml + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len;
-    const unsigned char* p = pStart;
+//	extended header checks
+	if (rno. extended_header_len > len) {
+	   sprintf (error,
+	            "Error: NML extended header too big (%u>%u)",
+	                              rno.extended_header_len, len );
+	   n -> SetErrorDump (n -> _news.object_id, rno, error);
+	   return n;
+	}
 
-    NML::RawNewsObject_t uncompressed;
+	len -= rno. extended_header_len;
+	const unsigned char* pStart =
+	    rno. nml + NML::NML_NR_OF_HEADER_BYTES + rno. extended_header_len;
+	const unsigned char* p = pStart;
+	NML::RawNewsObject_t uncompressed;
 
-    // if compressed then decompress body
-    if( compressed_flag )
-    {
-        // check GZIP magic bytes
-        if( *p != 0x08 )
-        {
-            // unknown (not libz) compression
-            sprintf( error, "Error: NML with unknown compression 0x%02x", *p );
-            log_err << error << endmsg;
-            n->SetErrorDump( n->_news.object_id, rno, error );
-            return n;
-        }
-        p++;
-        len--;
+//	if compressed then decompress body
+	if (compressed_flag) {
+// check GZIP magic bytes
+	   if (*p != 0x08) {
+// unknown (not libz) compression
+	      sprintf (error,
+	               "Error: NML with unknown compression 0x%02x", *p);
+	      log_err << error << endmsg;
+              n -> SetErrorDump (n -> _news.object_id, rno, error);
+	      return n;
+	   }
+	   p++;
+	   len--;
 
-        // copy header
-        memcpy( uncompressed.nml, rno.nml, NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len );
-        unsigned long ulen = 4092;
-        int rv = Inflate( uncompressed.nml + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len, &ulen, p, len );
+//	copy header
+	   memcpy (uncompressed. nml, rno. nml,
+	             NML::NML_NR_OF_HEADER_BYTES + rno. extended_header_len );
+	   unsigned long ulen = 4092;
+	   int rv = Inflate (uncompressed.nml +
+	                     NML::NML_NR_OF_HEADER_BYTES +
+	                     rno.extended_header_len, &ulen, p, len );
 
-        if( !rv )
-        {
-            sprintf( error, "Error: could not uncompress NML body (%d)", rv );
-            n->SetErrorDump(n->_news.object_id, rno, error);
-            return n;
-        }
+	   if (!rv) {
+	      sprintf( error, "Error: could not uncompress NML body (%d)", rv );
+	      n -> SetErrorDump (n -> _news.object_id, rno, error);
+	      return n;
+	   }
 
-        /*
-        log_info
-            << "decompressed NML, "
-            << len << " -> " << ulen
-            << endmsg;
-        */
+//	   log_info << "decompressed NML, " << len << " -> " << ulen << endmsg;
 
-        if( ulen + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len > NML::NML_MAX_LEN )
-        {
-            sprintf( error, "Error: uncompressed NML body too big (%lu bytes)",
-                     ulen + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len );
-            n->SetErrorDump(n->_news.object_id, rno, error);
-            return n;
-        }
+	   if (ulen + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len >
+	                                    NML::NML_MAX_LEN ) {
+	      sprintf (error,
+	               "Error: uncompressed NML body too big (%lu bytes)",
+	               ulen + NML::NML_NR_OF_HEADER_BYTES +
+	                                   rno.extended_header_len);
+	      n -> SetErrorDump (n -> _news.object_id, rno, error);
+	      return n;
+	   }
 
-        // => ulen < NML::NML_MAX_LEN
-        uncompressed.nml_len = static_cast<unsigned short>(ulen);
-        p = uncompressed.nml + NML::NML_NR_OF_HEADER_BYTES + rno.extended_header_len;
-        len = uncompressed.nml_len;
+//	=> ulen < NML::NML_MAX_LEN
+	   uncompressed. nml_len = static_cast <unsigned short>(ulen);
+	   p = uncompressed.nml + NML::NML_NR_OF_HEADER_BYTES +
+	                                          rno.extended_header_len;
+	   len = uncompressed.nml_len;
 
-        /*
-        log_info
-            << "compressed NML len=" << rno.nml_len
-            << ", uncompressed NML len= " << uncompressed.nml_len
-            << endmsg;
-        */
-    }
-    // wasn't compressed, so just copy content
-    else
-    {
-        uncompressed.nml_len = rno.nml_len;
-        memcpy( uncompressed.nml, rno.nml, rno.nml_len );
-    }
+//	   log_info << "compressed NML len=" <<
+//	   rno.nml_len << ", uncompressed NML len= " <<
+//	   uncompressed.nml_len << endmsg;
+	}
+//	wasn't compressed, so just copy content
+	else {
+	   uncompressed. nml_len = rno. nml_len;
+	   memcpy (uncompressed. nml, rno.nml, rno.nml_len );
+	}
 
-	// we take the length of the datasection and add it
-	// to the current position in order to ignore it
+//	we take the length of the datasection and add it
+//	to the current position in order to ignore it
 	while ((*p == 0x1a) || (*p == 0x1b)) {
 	   int dslen = p [1] + 1;
 	   len = len - dslen - 2;
@@ -438,137 +438,125 @@ NML* NMLFactory::CreateNML( const NML::RawNewsObject_t& rno, const NMLEscapeCode
 	   }
 	}
 
-
 //	check for title section
 	if (*p != 0x01 ) {
-	   sprintf( error, "Error: expected NML Code 0x01, got 0x%02x", *p );
-        n->SetErrorDump( n->_news.object_id, uncompressed, error );
-        return n;
-    }
-    len--;
-    p++;
+	   sprintf( error, "Error: expected NML Code 0x01, got 0x%02x", *p);
+	   n -> SetErrorDump (n->_news.object_id, uncompressed, error);
+	   return n;
+	}
+	len--; p++;
 
-    unsigned short pure_txt_len = 0;
+	unsigned short pure_txt_len = 0;
 
-    // extract title
-    pure_text = getNextSection( p, len, pure_txt_len );
-    if( !pure_text )
-    {
-        sprintf( error, "Error: ignoreDataSections() returned illegal data section" );
-        n->SetErrorDump( n->_news.object_id, uncompressed, error );
-        return n;
-    }
-    tmp_string.assign( reinterpret_cast< const char* >( pure_text ), pure_txt_len );
-    free( pure_text );
-    // report title to codehandler
-    EscapeCodeHandler->Convert( n->_news.title, tmp_string );
+//	extract title
+	pure_text = getNextSection (p, len, pure_txt_len);
+	if (!pure_text) {
+	   sprintf (error,
+	           "Error: ignoreDataSections() returned illegal data section");
+	   n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	   return n;
+	}
+	tmp_string. assign (reinterpret_cast< const char* >(pure_text),
+	                                                     pure_txt_len );
+	free (pure_text);
 
-    n->_news.item.clear();
+//	report title to codehandler
+	EscapeCodeHandler -> Convert (n -> _news. title, tmp_string);
+	n -> _news.item. clear ();
 
-    // title object only needs title..
-    if( n->_news.object_type == NML::TITLE )
-        return n;
+//	title object only needs title..
+	if (n -> _news.object_type == NML::TITLE )
+	   return n;
 
-    // plain text message will need a text message as well
-    if( n->_news.object_type == NML::PLAIN )
-    {
-        if( *p != 0x03 )
-        {
-            sprintf( error, "Error: expected NML Code 0x03, got 0x%02x", *p );
-            n->SetErrorDump( n->_news.object_id, uncompressed, error );
-            return n;
-        }
-        len--;
-        p++;
-        pure_text = getNextSection( p, len, pure_txt_len );
-        if( !pure_text )
-        {
-            sprintf(error, "Error: ignoreDataSections() returned illegal data section" );
-            n->SetErrorDump( n->_news.object_id, uncompressed, error );
-            return n;
-        }
-        tmp_string.assign( (const char *)(pure_text), pure_txt_len);
-        free( pure_text );
-        NML::Item_t item;
-        EscapeCodeHandler->Convert( item.text, tmp_string );
-        n->_news.item.push_back( item );
-        return n;
-    }
-    // menu object will need link items
-    else if( n->_news.object_type == NML::MENU )
-    {
-        while( len > NML::NML_MIN_NR_OF_ITEM_BYTES )
-        {
-            if( *p != 0x02 )
-            {
-                sprintf( error, "Error: expected NML Code 0x02, got 0x%02x", *p );
-                n->SetErrorDump( n->_news.object_id, uncompressed, error );
-                return n;
-            }
-            len--;
-            p++;
+//	plain text message will need a text message as well
+	if (n -> _news.object_type == NML::PLAIN ) {
+	   if (*p != 0x03) {
+	      sprintf (error, "Error: expected NML Code 0x03, got 0x%02x", *p);
+	      n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	      return n;
+	   }
+	   len--; p++;
+	   pure_text = getNextSection (p, len, pure_txt_len);
+	   if (!pure_text) {
+	      sprintf (error,
+	          "Error: ignoreDataSections() returned illegal data section");
+	      n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	      return n;
+	   }
+	   tmp_string. assign ((const char *)(pure_text), pure_txt_len);
+	   free (pure_text);
+	   NML::Item_t item;
+	   EscapeCodeHandler -> Convert (item.text, tmp_string);
+	   n -> _news.item.push_back (item);
+	   return n;
+	}
+//	menu object will need link items
+	else
+	if (n -> _news.object_type == NML::MENU) {
+	   while (len > NML::NML_MIN_NR_OF_ITEM_BYTES) {
+	      if (*p != 0x02 ) {
+	         sprintf (error,
+	                  "Error: expected NML Code 0x02, got 0x%02x", *p);
+	         n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	         return n;
+	      }
+	      len--; p++;
 
-            NML::Item_t item;
-            item.link_id = static_cast<unsigned short>( ( p[0]<<8 ) + p[1] );
-            item.link_id_available = false;
-            len -= 2;
-            p   += 2;
+	      NML::Item_t item;
+	      item. link_id = static_cast<unsigned short>((p [0] << 8) + p [1]);
+	      item. link_id_available = false;
+	      len -= 2; p += 2;
 
-            pure_text = getNextSection( p, len, pure_txt_len );
-            if( !pure_text )
-            {
-                sprintf( error, "Error: ignoreDataSections() returned illegal data section" );
-                n->SetErrorDump( n->_news.object_id, uncompressed, error );
-                return n;
-            }
-            tmp_string.assign(reinterpret_cast<const char *>(pure_text), pure_txt_len);
-            free( pure_text );
-            EscapeCodeHandler->Convert( item.text, tmp_string );
+	      pure_text = getNextSection (p, len, pure_txt_len);
+	      if (!pure_text) {
+	         sprintf (error,
+	           "Error: ignoreDataSections() returned illegal data section");
+	         n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	         return n;
+	      }
+	      tmp_string. assign (reinterpret_cast<const char *>(pure_text),
+	                                                       pure_txt_len);
+	      free (pure_text);
+	      EscapeCodeHandler -> Convert (item. text, tmp_string);
+	      n -> _news. item. push_back (item);
+	   }
+	}
+//	list item will need list items
+	else
+	if (n -> _news.object_type == NML::LIST ) {
+	   NML::Item_t item;
+	   while (len > NML::NML_MIN_NR_OF_ITEM_BYTES) {
+	      if ((*p != 0x04) && (*p != 0x05)) {
+	         sprintf (error,
+	               "Error: expected NML Code 0x04 or 0x05, got 0x%02x",
+	                                                              *p);
+	         n -> SetErrorDump (n -> _news. object_id, uncompressed, error);
+	         return n;
+	      }
+//	      bool newRow = (*p == 0x04);
+	      len--; p++;
+	      pure_text = getNextSection (p, len, pure_txt_len);
+	      if (!pure_text) {
+	         sprintf (error,
+	          "Error: ignoreDataSections() returned illegal data section" );
+	         n -> SetErrorDump (n -> _news.object_id, uncompressed, error);
+	         return n;
+	      }
+	      tmp_string. assign (reinterpret_cast<const char *>(pure_text),
+	                                                      pure_txt_len );
+	      free (pure_text);
+	      EscapeCodeHandler -> Convert (item.text, tmp_string);
+	      n -> _news. item. push_back (item);
+	   }
+	}
 
-            n->_news.item.push_back( item );
-        }
-    }
-    // list item will need list items
-    else if( n->_news.object_type == NML::LIST )
-    {
-        NML::Item_t item;
-        while( len > NML::NML_MIN_NR_OF_ITEM_BYTES )
-        {
-            if( *p != 0x04 && *p != 0x05 )
-            {
-                sprintf( error, "Error: expected NML Code 0x04 or 0x05, got 0x%02x", *p );
-                n->SetErrorDump( n->_news.object_id, uncompressed, error );
-                return n;
-            }
-//          bool newRow = (*p == 0x04);
-            len--;
-            p++;
-
-            pure_text = getNextSection( p, len, pure_txt_len );
-            if( !pure_text )
-            {
-                sprintf( error, "Error: ignoreDataSections() returned illegal data section" );
-                n->SetErrorDump( n->_news.object_id, uncompressed, error );
-                return n;
-            }
-            tmp_string.assign( reinterpret_cast<const char *>(pure_text), pure_txt_len );
-            free( pure_text );
-            EscapeCodeHandler->Convert( item.text, tmp_string );
-
-            n->_news.item.push_back( item );
-        }
-    }
-
-    // all went well, mark as valid
-    n->_valid = true;
-    return n;
+//	all went well, mark as valid
+	n -> _valid = true;
+	return n;
 }
 
-
-
 /// default NML constructor
-NML::NML()
-{
+	NML::NML() {
     _valid = false;
     _news.object_type = NML::TITLE;
     _news.object_id = 0x0815;

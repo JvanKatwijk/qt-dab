@@ -111,8 +111,8 @@ void	journalineScreen::select_sub (QModelIndex ind) {
 	locker -> unlock ();
 //
 //	for sure, the PLAIN element does not have siblings
-	if (currentElement -> object_type == NML::PLAIN)
-	   return;
+//	if (currentElement -> object_type == NML::PLAIN)
+//	   return;
 	locker -> lock ();
 	NML::Item_t item	= currentElement -> item [ind. row ()];
 	locker -> unlock ();
@@ -156,7 +156,6 @@ void	journalineScreen::display_Menu (NML::News_t &element, bool updated) {
 	   model. appendRow (new QStandardItem (QString::fromStdString (item -> text) + addendum));
 	}
 	subContent	-> setModel (&model);
-
 }
 
 void	journalineScreen::display_Plain (NML::News_t &element, bool updated) {
@@ -170,7 +169,7 @@ void	journalineScreen::display_Plain (NML::News_t &element, bool updated) {
 
 void	journalineScreen::display_List (NML::News_t &element, bool updated) {
 	QString addendum = updated ? " *": "";
-	std::string t = element. title;
+	std::string t	= element. title;
 	mainText	-> setText (QString::fromStdString (t));
 	model. clear ();
 	for (int i = 0; i < (int)(element. item. size ()); i ++)  {

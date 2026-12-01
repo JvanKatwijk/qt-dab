@@ -34,7 +34,7 @@ void	my_callBack (const DAB_DATAGROUP_DECODER_msc_datagroup_header_t *header,
 	             const unsigned long len, const unsigned char *buf,
 	             void *arg) {
 	struct timeval theTime;
-	gettimeofday (&theTime, NULL);
+	gettimeofday (&theTime, nullptr);
 	(void) header;
 	unsigned char buffer [4096];
 	(void) arg;
