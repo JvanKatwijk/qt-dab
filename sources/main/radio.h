@@ -211,6 +211,10 @@ public:
 	bool		announcing;
 	std::vector<dabService> runningTasks;
 	std::vector<mmDescriptor>servicePictures;
+
+//
+//	info on ews
+	bool		ewsOn;
 	void	cleanChannel () {
 	   transmitters. resize (0);
 	   servicePictures. resize (0);
@@ -232,6 +236,7 @@ public:
 	   height		= -1;
 	   distance		= -1;
 	   audioActive	 	= false;
+	   ewsOn		= false;
 	}
 };
 
@@ -573,7 +578,8 @@ public slots:
 	                                                 
 //	void			setFreqList		();
 	void			tell_programType	(uint32_t, int);
-	void			signal_ews		(bool);
+	void			signal_ews		(bool, uint8_t,
+	                                                 uint8_t, uint8_t);
 
 //	signals from the techWindow
 	void			handleAudiodumpButton 	();
@@ -681,6 +687,7 @@ public slots:
 	void			handle_scanButton	();
 private slots:
 //	button and selectorhandlers
+	void			handle_urlExtractor	();
 	void			handle_configButton	();
 	void			handle_httpButton	();
 	void			handle_copyrightLabel	();
@@ -709,6 +716,7 @@ private slots:
 	void			muteButton_timeOut	();
 	void			waitingToDelete		();
 	void			show_pauzeSlide		();
+
 //
 //	color handlers
 	void			handle_labelColor	();

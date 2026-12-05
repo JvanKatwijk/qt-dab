@@ -124,6 +124,11 @@ bool	etiProcessor::is_SPI		(uint32_t SId) {
 	return my_fibDecoder. is_SPI (SId);
 }
 
+void	etiProcessor::from_subCh_toId	(uint8_t subChId, 
+	                                     uint32_t &SId, uint8_t &SCIds) {
+	my_fibDecoder. from_subCh_toId (subChId, SId, SCIds);
+}
+
 std::vector<uint8_t>
 	etiProcessor::get_secondaryServices	(uint32_t SId) {
 	return my_fibDecoder. get_secondaryServices (SId);

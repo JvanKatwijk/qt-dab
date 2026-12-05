@@ -63,6 +63,8 @@ virtual	bool		isPrimaryService	(uint32_t, uint8_t);
 virtual	bool		isAudioService		(uint32_t, uint8_t);
 virtual	bool		isPacketService		(uint32_t, uint8_t);
 virtual	bool		is_SPI			(uint32_t);
+virtual void		from_subCh_toId		(uint8_t,
+	                                            uint32_t &, uint8_t &);
 virtual	std::vector<uint8_t>
 	                get_secondaryServices		(uint32_t SId);
 virtual	int		FIG07_value		();

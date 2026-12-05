@@ -82,6 +82,7 @@
 
 #include	"copyrightLabel.h"
 #include	"view-handler.h"
+#include	"url-extractor.h"
 namespace	fs= std::filesystem;
 
 #if defined (__MINGW32__) || defined (_WIN32)
@@ -124,8 +125,9 @@ bool getCpuTimes (size_t &idle_time, size_t &total_time) {
 	if (cpu_times. size() < 4)
 	   return false;
 	idle_time  = cpu_times [3];
-	total_time = std::accumulate (cpu_times. begin(),
-	                            cpu_times. end(), static_cast<size_t>(0));
+	total_time = std::accumulate (cpu_times. begin (),
+	                              cpu_times. end (),
+	                              static_cast<size_t> (0));
 	return true;
 }
 #include	<unistd.h>
@@ -143,16 +145,6 @@ static inline
 QString idsToString (int mainId, int subId) {
 	return  "(" + QString::number (mainId) + "-"
 	            + QString::number (subId)  + ")";
-}
-
-static inline
-QStringList splitter (const QString &s) {
-#if QT_VERSION > QT_VERSION_CHECK (5, 15, 2)
-	QStringList list = s.split (":", Qt::SkipEmptyParts);
-#else
-	QStringList list = s.split (":", QString::SkipEmptyParts);
-#endif
-	return list;
 }
 
 static const
@@ -256,8 +248,14 @@ QString h;
 
 //	and init the up and down button, the select for details button and
 //	the button to show the directory with files 
-//	signal strength icons
 	QPixmap p;
+	QString labelName =
+	        QString (":res/radio-pictures/ewsIcon.png");
+	p. load (labelName, "png");
+	ewsLabel  -> setPixmap (p. scaled (30, 30,
+                                                 Qt::KeepAspectRatio));
+	ewsLabel	-> hide ();
+//	signal strength icons
 	for (int i = 0; i < 4; i ++) {
 	   QString labelName	=
 	        QString (":res/radio-pictures/signal%1.png"). arg (i, 1, 10, QChar ('0'));
@@ -392,6 +390,7 @@ QString h;
 	   theConfigHandler -> enable_loadLib ();
 	   theTIIProcessor. reload (tiiFile);
 	}
+
 //	If no database in the homedirectory can be found,
 //	we load the "default" version
 	
@@ -404,7 +403,6 @@ QString h;
 
 	if (!theTIIProcessor. has_tiiFile ())	// should not happen
 	   httpButton	-> setEnabled (false);
-
 
 ///////////////////////////////////////////////////////////////////////
 //	Since 7.3 the techwindow is a frame in the main window
@@ -512,7 +510,7 @@ QString h;
 #else
 	theAudioPlayer		= new tcpStreamer	(20040);
 //	theTechWindow		-> hide		();
-	techFrame		-> hide		();
+//	techFrame		-> hide		();
 	this			-> adjustSize	();
 #endif
 //
@@ -644,7 +642,9 @@ QString h;
 	dynamicLabel	-> setAlignment(Qt::AlignCenter);
 	dynamicLabel	-> setTextInteractionFlags(Qt::TextSelectableByMouse);
 	dynamicLabel    -> setToolTip ("<font color=\"black\">The text (or parts of it) of the dynamic label can be copied. Selecting the text with the mouse and clicking the right hand mouse button shows a small menu with which the text can be put into the clipboard");
-//
+
+	connect (dynamicLabel, &clickablelabel::clicked_left,
+	         this, &RadioInterface::handle_urlExtractor);
 //	Until the opposite is known to be true:
 	nextService. channel = "";
 	nextService. serviceName = "";
@@ -1178,13 +1178,14 @@ void	RadioInterface::saveMOTtext (QByteArray &result,
 	QString path = path_for_epg +
 	                        QString::number (channel. Eid, 16). toUpper ();
 	path	+= "/";
-	path	= QDir::toNativeSeparators (path);
-	path	= checkDir (path);
-	QString textName = path + name;
-
-	FILE *x = fopen (textName. toUtf8 (). data (), "w+b");
+	QString fileName	= path + name;
+	int lastSlash		= fileName. lastIndexOf ("/"); 
+	path			= fileName. left (lastSlash);
+	fileName		=  QDir::toNativeSeparators (fileName);
+	checkDir (path);
+	FILE *x = fopen (fileName. toUtf8 (). data (), "w+b");
 	if (x == nullptr) {
-	   QString t = QString ("problem to open file ") + textName;
+	   QString t = QString ("problem to open file ") + fileName;
 	   theErrorLogger. add ("main", t);
 	}
 	else {
@@ -1241,12 +1242,10 @@ const char *type;
 	   QString fileName	= slidePath (true, SId, pictureName);
 	   int lastSlash	= fileName. lastIndexOf ("/");
 	   QString path		= fileName. left (lastSlash);
-	   fileName =  QDir::toNativeSeparators (fileName);
+	   fileName		=  QDir::toNativeSeparators (fileName);
 	   checkDir (path);
 	   if (std::filesystem::exists (fileName. toLatin1 (). data ())) {
 	      theLogger. log ("file exists ", fileName);
-//	      fprintf (stderr, "file %s exists already\n", 
-//	                            path. toLatin1 (). data ());
 	   }
 	   else {
 	      FILE *x = fopen (fileName. toUtf8 (). data (), "w+b");
@@ -1853,7 +1852,6 @@ void	RadioInterface::handle_detailButton	() {
 	   return;
 
 	int wi		= techFrame	-> size (). width ();
-	int he		= techFrame	-> size (). height ();
 	int m_wi	= this -> size (). width ();
 	int m_he	= this -> size (). height ();
 	if (techFrame -> isHidden ()) {
@@ -1862,10 +1860,10 @@ void	RadioInterface::handle_detailButton	() {
 	}
 	else {
 	   techFrame -> hide ();
-	   this	-> resize (QSize (m_wi - wi, m_he));
+	   this	-> resize (QSize (m_wi - (wi + 35), m_he));
 	}
 	
-//	this	-> adjustSize ();
+	this	-> adjustSize ();
 	store (theQSettings, DAB_GENERAL, TECHDATA_VISIBLE,
 	                            techFrame -> isHidden () ? 0 : 1);
 }
@@ -2381,7 +2379,7 @@ void	RadioInterface::handle_contentSelector (const QString &serviceName) {
 }
 //
 void	RadioInterface::scheduleSelect (const QString &s) {
-QStringList list	= splitter (s);
+QStringList list	= splitter (s, ":");
 	if (list. length () != 2)
 	   return;
 	presetTimer. stop ();
@@ -4991,7 +4989,43 @@ void	RadioInterface::enable_scheduler         (bool b) {
         scheduleButton  -> setEnabled (b);
 }
 
-void	RadioInterface::signal_ews		(bool b) {
-	(void)b;
+void	RadioInterface::signal_ews		(bool b, uint8_t subChId,
+	                                         uint8_t stage,
+	                                         uint8_t incident) {
+	if (!b) {
+	   ewsLabel	-> hide ();
+	   channel. ewsOn = false;
+	   return;
+	}
+	if (channel. ewsOn)
+	   return;
+	fprintf (stderr, "Warning on subCh %d, stage %d incident %d",
+	                               subChId, stage, incident);
+
+	uint32_t SId;
+	uint8_t SCIds;
+	theFrontendHandler	-> from_subCh_toId (subChId, SId, SCIds);
+	if (SId != 0) {
+	   QString serviceName; QString shortName;
+	   theFrontendHandler	-> getServiceName (serviceName, shortName,
+	                                                         SId, SCIds);
+	   localSelect (serviceName, channel. channelName);
+	   channel. ewsOn	= true;
+	}
+	ewsLabel	-> show ();
+	QMessageBox::warning (this, tr ("Warning"),
+                                       tr ("Emergency Warning is On"));
+}
+
+void	RadioInterface::handle_urlExtractor	() {
+QString address	= extractFirstUrl (dynamicLabel -> text ());
+	if (address != "") {
+	   if (address.startsWith ("www"))
+	      address = "http://" + address;
+	   if (QDesktopServices::openUrl(QUrl (address)))
+	      fprintf (stderr, "Gevonden %s\n", address. toLatin1 (). data ());
+	}
+	else
+	   fprintf (stderr, "no url\n");
 }
 

@@ -50,38 +50,6 @@ DABFLOAT length	= jan_abs (V);
 }
 
 //
-//	Provided for computing the phase error by old-dab
-//	(aka Rolf Zerr)
-static
-Complex makeComplex (DABFLOAT phase) {
-//	Minimax polynomial for sin(x) and cos(x) on [-pi/4, pi/4]
-//	Coefficients via Remez algorithm (Sollya)
-//	Max |error| < 1.5e-4 for sinus, < 6e-4 for cosinus
-
-	const DABFLOAT x2 =  phase * phase;
-	const DABFLOAT s1 =  0.99903142452239990234375f;
-	const DABFLOAT s2 = -0.16034401953220367431640625;
-	const DABFLOAT sine = phase * (x2 * s2 + s1);
-
-	const DABFLOAT c1 =  0.9994032382965087890625f;
-	const DABFLOAT c2 = -0.495580852031707763671875;
-	const DABFLOAT c3 =  3.679168224334716796875e-2;
-	const DABFLOAT cosine = c1 + x2 * (x2 * c3 + c2);
-	return Complex (cosine, sine);
-}
-
-//      Google is your friend 
-static inline
-Complex fast_polar (float theta) {
-float sine, cosine;
-//       Computes both sin and cos in a single hardware
-//      instruction on many architectures
-        ::sincosf (theta, &sine, &cosine);
-        return Complex (cosine, sine);
-}
-
-
-//
 //	The elements of the ofdm decoder take as input the
 //	block of the DAB frame, apply an FFT and transform the
 //	carriers into softbits (-127 .. 127)

@@ -160,6 +160,11 @@
 	   return false;
 	}
 
+	void  frontendHandler::from_subCh_toId   (uint8_t subChId,
+                                             uint32_t &SId, uint8_t &SCIds) {
+	   SId	= 0; SCIds = 0;
+	}
+
 	std::vector<uint8_t>
                  frontendHandler::get_secondaryServices	(uint32_t SId) {
 	   (void)SId;

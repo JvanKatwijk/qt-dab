@@ -816,7 +816,7 @@ int16_t	bitOffset	= 16;
 int16_t	endofFIC	= bitOffset + Length * 8;
 
 
-	if ((CN_bit == 1) && (Length == 0))	// heartbeat
+	if ((CN_bit == 1) && (Length == 0))	// heartbeat, ignore
 	   return;
 	if (PD_bit == 1)	// Discard
 	   return;
@@ -825,7 +825,7 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 
 	uint8_t phase	= getBits_2 (d, bitOffset);
 	bitOffset	+= 2;
-	uint8_t subChId	= getBits_6 (d, bitOffset + 2);
+	uint8_t subChId	= getBits_6 (d, bitOffset);
 	bitOffset	+= 6;
 //
 //	end of fixed area, now the chaos starts
@@ -846,31 +846,45 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	      bitOffset += 4;
 	      if (!EWS_active) {
 	         EWS_active = true;
-	         signal_ews (true);
+	         signal_ews (true, subChId, stage, incident);
 	      }
-	      if (endofFIC > bitOffset) {	
+	      while (bitOffset + 16 < endofFIC) {
 	         uint8_t NFF	= getBits_2 (d, bitOffset);
+//	         fprintf (stderr, "NFF %d\n", NFF);
 	         bitOffset += 2;
 	         uint8_t Zone	= getBits_6 (d, bitOffset);
+//	         fprintf (stderr, "Zone is %x\n", Zone);
 	         bitOffset += 6;
 	         uint8_t SCF	= getBits_1 (d, bitOffset);
+//	         fprintf (stderr, "SCF = %d\n", SCF);
 	         bitOffset	+= 1;
 	         uint8_t numOtherDigits	= getBits_3 (d, bitOffset);
+//	         fprintf (stderr, "Other digits %d\n", numOtherDigits);
 	         bitOffset	+= 3;
 	         uint8_t Digit_1	= getBits_4 (d, bitOffset);
+//	         fprintf (stderr, "Digits %x ", Digit_1);
 	         bitOffset	+= 4;
-	         uint32_t otherDigits	= getLBits (d, bitOffset,
-	                                           numOtherDigits * 3);
-	         bitOffset	+= numOtherDigits * 3;
+	         for (int j = 0; j < numOtherDigits; j ++) {
+//	             fprintf (stderr, "%x ", getBits_4 (d, bitOffset));
+	             bitOffset += 4;
+	         }
+//	         fprintf (stderr, "\n");
+	         if (numOtherDigits & 01) 
+	            bitOffset += 4;
+
+	         if (SCF)
+	            bitOffset += 16;
 	      }
 	      
 	      break;
 	   }
+
 	   case SUSTAIN:
 	      break;
 	   case END:
+	      if (EWS_active)
+	         signal_ews (false, 0, 0, 0);
 	      EWS_active = false;
-	      signal_ews (false);
 	      break;
 	   default:	// cannot happen
 	      break;
@@ -1421,6 +1435,21 @@ std::vector<uint8_t> res;
 	         res. push_back (g. SCIds);
 	return res;
 }
+
+void	fibDecoder::from_subCh_toId	(uint8_t subChId,       
+                                            uint32_t &SId, uint8_t &SCIds) {
+	for (auto &f02:  currentConfig -> FIG02_stack) {
+	   for (auto &f02_comp: f02. components) {
+	      if (f02_comp. subChId == subChId) {
+	         SId	= f02. SId;
+	         SCIds	= f02_comp. SCIds;
+	         return;
+	      }
+	   }
+	}
+	SId = 0; SCIds = 0;
+}
+
 
 int	fibDecoder::FIG07_value		() {
 	return currentConfig	-> FIG07_value;

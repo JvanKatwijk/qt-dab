@@ -25,7 +25,11 @@
 #include	"journaline-screen.h"
 #include	<QHBoxLayout>
 #include	<QVBoxLayout>
+#include	"dab-constants.h"
 
+//
+//	Simple display of journaline data.
+//	
 	journalineScreen::journalineScreen (std::vector<tableElement> &table,
 	                                                   std::mutex *locker):
 	                                        myFrame (nullptr) {
@@ -146,6 +150,29 @@ void	journalineScreen::displayElement (NML::News_t &element, bool updated) {
 	}
 }
 
+static
+QString formatLine (QString inLine) {
+	if (inLine. size () < 40)
+	   return inLine;
+	QStringList segments = splitter (inLine, " ");
+	if (segments. size () < 3)
+	   return inLine;
+	int nChars	= 0;
+	QString result;
+	for (int i = 0; i < segments. size (); i ++) {
+	   QString &s = segments [i];
+	   result += s + " ";
+	   nChars += s. size ();
+	   if (i >= segments. size () - 1)
+	      break;
+	   if (nChars > 40) {
+	      nChars = 0;
+	      result += "\n";
+	   }
+	}
+	return result;
+}
+
 void	journalineScreen::display_Menu (NML::News_t &element, bool updated) {
 	QString addendum = updated ? " *" : "";
 	std::string t = element. title;
@@ -153,7 +180,10 @@ void	journalineScreen::display_Menu (NML::News_t &element, bool updated) {
 	model. clear ();
 	for (int i = 0; i < (int)(element. item. size ()); i ++)  {
 	   NML::Item_t *item = &(element. item [i]);
-	   model. appendRow (new QStandardItem (QString::fromStdString (item -> text) + addendum));
+	   QString theLine = QString ("- ") +
+	                   QString::fromStdString (item -> text) + addendum;
+	   theLine	= formatLine (theLine);
+	   model. appendRow (new QStandardItem (theLine));
 	}
 	subContent	-> setModel (&model);
 }
@@ -164,7 +194,9 @@ void	journalineScreen::display_Plain (NML::News_t &element, bool updated) {
 	model. clear ();
 	NML::Item_t *item = &(element. item [0]);
 	QString addendum = updated ? " *" : "";
-	model. appendRow (new QStandardItem (QString::fromStdString (item -> text) + addendum));
+	QString theLine = QString::fromStdString (item -> text) + addendum;
+	theLine		= formatLine (theLine);
+	model. appendRow (new QStandardItem (theLine));
 }
 
 void	journalineScreen::display_List (NML::News_t &element, bool updated) {
@@ -174,7 +206,10 @@ void	journalineScreen::display_List (NML::News_t &element, bool updated) {
 	model. clear ();
 	for (int i = 0; i < (int)(element. item. size ()); i ++)  {
 	   NML::Item_t *item = &(element. item [i]);
-	   model. appendRow (new QStandardItem (QString::fromStdString (item -> text) + addendum));
+	   QString theLine = QString ("* ") +
+	                    QString::fromStdString (item -> text) + addendum;
+	   theLine	= formatLine (theLine);
+	   model. appendRow (new QStandardItem (theLine));
 	}
 	subContent	-> setModel (&model);
 }

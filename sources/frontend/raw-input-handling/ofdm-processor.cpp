@@ -567,6 +567,10 @@ bool	ofdmProcessor::isPacketService		(uint32_t SId, uint8_t SCIds) {
 bool	ofdmProcessor::is_SPI			(uint32_t SId) {
 	return theFicHandler. is_SPI (SId);
 }
+void    ofdmProcessor::from_subCh_toId   (uint8_t subChId,
+                                             uint32_t &SId, uint8_t &SCIds) {
+        theFicHandler. from_subCh_toId (subChId, SId, SCIds);
+}
 
 std::vector<uint8_t>
         ofdmProcessor::get_secondaryServices	(uint32_t SId) {

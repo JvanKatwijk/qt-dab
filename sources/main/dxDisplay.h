@@ -1,6 +1,6 @@
 #
 /*
- *    Copyright (C) 2016 .. 2024
+ *    Copyright (C) 2016 .. 2026
  *    Jan van Katwijk (J.vanKatwijk@gmail.com)
  *    Lazy Chair Computing
  *
@@ -55,6 +55,4 @@ private:
 public slots:
 	void		handle_frameClosed	();
 };
-
-	
 

@@ -61,7 +61,10 @@ public:
 	bool		is_SPI			(uint32_t);
 	std::vector<uint8_t>
                 get_secondaryServices		(uint32_t SId);
-
+//
+//	in some case we need to know which service component runs the subchannel
+	void		from_subCh_toId		(uint8_t,	
+                                                 uint32_t &, uint8_t &);
 	int		FIG07_value		();
 	void		getFreqs		(uint32_t,
 	                                            std::vector<uint32_t> &);
@@ -161,7 +164,7 @@ signals:
 	void	signal_FIG15	(const QString &, uint32_t);
 //	signal	FIG019	// 	service specific announcement change
 //	void	signal_FIG019	(de boodschap)
-	void	signal_ews	(bool);
+	void	signal_ews	(bool, uint8_t, uint8_t, uint8_t);
 
 private:
 	

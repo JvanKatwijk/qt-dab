@@ -25,10 +25,10 @@
 
 #include	<QFrame>
 #include	<QLabel>
-#include <QListView>
-#include <QStringListModel>
-#include <QStringList>
-#include <cstdint>
+#include	<QListView>
+#include	<QStringListModel>
+#include	<QStringList>
+#include	<cstdint>
 class	RadioInterface;
 //
 //	In some cases we can handle the selection of a device

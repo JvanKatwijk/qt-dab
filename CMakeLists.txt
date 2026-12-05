@@ -298,6 +298,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	   ./sources/support/scheduler.h 
 	   ./sources/support/schedule-selector.h 
 	   ./sources/support/element-selector.h 
+	   ./sources/support/url-extractor.h 
 	   ./sources/support/time-table.h 
 	   ./sources/support/findfilenames.h 
 	   ./sources/support/dl-cache.h 

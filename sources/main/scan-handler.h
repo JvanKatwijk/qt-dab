@@ -48,7 +48,8 @@ class	QSettings;
 class	scanHandler: public superFrame {
 Q_OBJECT
 public:
-		scanHandler	(RadioInterface *, QSettings *, const QString &);
+		scanHandler	(RadioInterface *,
+	                                QSettings *, const QString &);
 		~scanHandler	();
 	bool	isVisible	();
 	void	clearTable	();

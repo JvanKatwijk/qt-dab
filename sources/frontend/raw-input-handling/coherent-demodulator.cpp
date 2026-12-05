@@ -70,15 +70,6 @@ static const int coarseTrackingDistance = 32;
 static const float timingGain = 0.5f;
 static const float rateGain = 0.03f;
 
-//	Google is your friend
-static inline
-Complex fast_polar (float theta) {
-float sine, cosine;
-//	 Computes both sin and cos in a single hardware
-//	instruction on many architectures
-	::sincosf (theta, &sine, &cosine); 
-	return Complex (cosine, sine);
-}
 
 //#define	__FAST_COHERENT__
 #ifdef	__FAST_COHERENT__

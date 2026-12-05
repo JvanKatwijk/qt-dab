@@ -31,7 +31,6 @@
 #include	"NML.h"
 #include	<QModelIndex>
 #include	<QStandardItemModel>
-
 #include	<mutex>
 typedef struct {
 	int key;

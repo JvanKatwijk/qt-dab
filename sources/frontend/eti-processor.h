@@ -62,6 +62,7 @@ public:
 	bool	isAudioService		(uint32_t x, uint8_t y);
 	bool	isPacketService		(uint32_t x, uint8_t y);
 	bool	is_SPI			(uint32_t x);
+	void	from_subCh_toId		(uint8_t, uint32_t &, uint8_t &);
 	std::vector<uint8_t>
                  get_secondaryServices	(uint32_t SId);
 	void	getServiceName		(QString & s1, QString & s2,

@@ -354,3 +354,27 @@ float	compute_avg	(float oldVal, float newVal, float Alpha) {
 	return (1 - Alpha) * oldVal + Alpha * newVal;
 }
 
+static inline
+QStringList splitter (const QString &base, const QString &s) {
+#if QT_VERSION > QT_VERSION_CHECK (5, 15, 2)
+        QStringList list = base.split (s, Qt::SkipEmptyParts);
+#else
+        QStringList list = base.split (":", QString::SkipEmptyParts);
+#endif
+        return list;
+}
+
+static inline
+Complex fast_polar (float theta) {
+float sine, cosine;
+//	Computes both sin and cos in a single hardware
+//	instruction on many architectures
+
+#if defined(APPLE) && !defined(sincosf)
+	__sincosf (theta, &sine, &cosine);
+#else
+	::sincosf (theta, &sine, &cosine);  
+#endif
+	return Complex (cosine, sine);
+}
+//  

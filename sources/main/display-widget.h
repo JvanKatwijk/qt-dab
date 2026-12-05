@@ -1,6 +1,6 @@
 #
 /*
- *    Copyright (C)  2016 .. 2024
+ *    Copyright (C)  2016 .. 2026
  *    Jan van Katwijk (J.vanKatwijk@gmail.com)
  *    Lazy Chair Computing
  *
@@ -66,7 +66,6 @@ public:
 	void	showCorrelation	(std::vector<float> &,
 	                         QVector<int> &, int,
 	                         std::vector<transmitter> &);
-//	                                 std::vector<transmitterDesc> &);
 	void	showTII		(std::vector<Complex>, int, int);
 	void	showChannel	(const std::vector<Complex>);
 	void	showStdDev	(const std::vector<float>);

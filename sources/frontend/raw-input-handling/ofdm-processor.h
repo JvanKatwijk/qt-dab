@@ -79,6 +79,8 @@ public:
 	bool		isAudioService		(uint32_t, uint8_t);
 	bool		isPacketService		(uint32_t, uint8_t);
 	bool		is_SPI			(uint32_t);
+	void		from_subCh_toId		(uint8_t, 
+	                                         uint32_t &, uint8_t &);
 	std::vector<uint8_t>
                  get_secondaryServices		(uint32_t SId);
 

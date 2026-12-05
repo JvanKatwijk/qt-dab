@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>945</width>
+    <width>955</width>
     <height>523</height>
    </rect>
   </property>
@@ -92,6 +92,13 @@
           </property>
           <property name="text">
            <string>dev</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="ewsLabel">
+          <property name="text">
+           <string>TextLabel</string>
           </property>
          </widget>
         </item>
