@@ -121,7 +121,6 @@ uint16_t	rawContentType = 0;
 	               break;
 
 	            case 5:	// trigger time
-	               fprintf (stderr, "trigger time seen\m");
 	               pointer += length;	// 
 	               break;
 

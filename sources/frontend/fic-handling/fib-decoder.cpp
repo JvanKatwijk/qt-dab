@@ -844,36 +844,41 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	      bitOffset += 3;
 	      uint8_t incident = getBits_4 (d, bitOffset);
 	      bitOffset += 4;
-	      if (!EWS_active) {
-	         EWS_active = true;
-	         signal_ews (true, subChId, stage, incident);
-	      }
 	      while (bitOffset + 16 < endofFIC) {
 	         uint8_t NFF	= getBits_2 (d, bitOffset);
-//	         fprintf (stderr, "NFF %d\n", NFF);
 	         bitOffset += 2;
 	         uint8_t Zone	= getBits_6 (d, bitOffset);
-//	         fprintf (stderr, "Zone is %x\n", Zone);
 	         bitOffset += 6;
 	         uint8_t SCF	= getBits_1 (d, bitOffset);
-//	         fprintf (stderr, "SCF = %d\n", SCF);
 	         bitOffset	+= 1;
 	         uint8_t numOtherDigits	= getBits_3 (d, bitOffset);
-//	         fprintf (stderr, "Other digits %d\n", numOtherDigits);
+	         std::vector<uint8_t> locs;
 	         bitOffset	+= 3;
-	         uint8_t Digit_1	= getBits_4 (d, bitOffset);
-//	         fprintf (stderr, "Digits %x ", Digit_1);
-	         bitOffset	+= 4;
-	         for (int j = 0; j < numOtherDigits; j ++) {
-//	             fprintf (stderr, "%x ", getBits_4 (d, bitOffset));
-	             bitOffset += 4;
+//	         uint8_t Digit_1	= getBits_4 (d, bitOffset);
+//	         bitOffset	+= 4;
+//	         locs. push_back (Digit_1);
+	         for (int i = 0; i < 4; i ++) {
+	            locs. push_back (getBits_1 (d, bitOffset));
+	            bitOffset ++;
 	         }
-//	         fprintf (stderr, "\n");
+	         for (int j = 0; j < numOtherDigits; j ++) {
+	            for (int j = 0; j < 4; j ++) {
+	                locs. push_back (getBits_1 (d, bitOffset));
+	                bitOffset += 1;
+	            }
+	         }
+		 complex location = computeLoc (Zone, locs);
 	         if (numOtherDigits & 01) 
 	            bitOffset += 4;
 
 	         if (SCF)
 	            bitOffset += 16;
+
+	         if (!EWS_active) {
+	            EWS_active = true;
+//	            signal_ews (true, subChId, stage, incident);
+	            signal_ews (true, subChId, stage, incident, location);
+	         }
 	      }
 	      
 	      break;
@@ -883,7 +888,7 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	      break;
 	   case END:
 	      if (EWS_active)
-	         signal_ews (false, 0, 0, 0);
+	         signal_ews (false, 0, 0, 0, Complex (0, 0));
 	      EWS_active = false;
 	      break;
 	   default:	// cannot happen
@@ -1122,6 +1127,7 @@ char		label [17];
 	      return;
 	   }
 	}
+
 // assume we are defined as primary service
 	if (!get_subChId (SId, 0))
 	   return;
@@ -1130,7 +1136,7 @@ char		label [17];
 	int teller = 0;
 	for (int i = 0; i < 16; i ++) {
 	   uint8_t temp = getBits_8 (d, offset + 8 * i);
-//	   if (isDecent (temp))
+	   if (temp != 0)
 	      label [teller ++] = getBits_8 (d, offset + 8 * i);
 	}
 	label [teller] = 0;
@@ -1301,7 +1307,7 @@ uint8_t	extension	= getBits_3 (d, 8 + 5);
 	      break;
 
 	   case 1:		// program service name 8.1.14.1
-	      FIG1Extension1 (d);
+	      FIG2Extension1 (d);
 	      break;
 
 	   case 2:		// Labels etc not seen yet
@@ -1325,6 +1331,64 @@ uint8_t	extension	= getBits_3 (d, 8 + 5);
 	   default:
 	      ;
 	}
+}
+
+void	fibDecoder::FIG2Extension1 (uint8_t *d) {
+int16_t		offset	= 32;
+uint8_t	length	= getBits_5 (d, 3);
+std::vector<uint8_t> rawData;
+QString	serviceName;
+
+//      from byte 1 we deduce:
+	const uint8_t toggle	= getBits_1	(d, 8);
+	const uint8_t segment	= getBits_3	(d, 8 + 1);
+	const uint8_t Ver	= getBits_1	(d, 8 + 4);
+	const uint8_t extension	= getBits_3	(d, 8 + 5);
+	const uint32_t SId	= getBits	(d, 16, 16);
+	for (auto &serv : FIG11_stack) {
+	   if (SId == serv. SId) {
+	      return;
+	   }
+	}
+	
+// assume we are defined as primary service
+	if (!get_subChId (SId, 0))
+	   return;		// we were alreay in
+//
+//	section 5.2.2.3.2
+	uint8_t encoding	= getBits_1 (d, offset);
+	offset += 1;
+	uint8_t segmentCount	= getBits_3 (d, offset);
+	offset += 3;
+	uint8_t textControl	= getBits_4 (d, offset);
+	offset += 4;
+	if (Ver == 0)	// should not happen
+	   offset += 16;
+
+	while (offset / 8 < length) {
+	   uint8_t c = getBits_8 (d, offset);
+	   rawData. push_back (c);
+	   offset += 8;
+	}
+
+	rawData. push_back (0);
+	if (encoding == 0)
+	   serviceName	= QString::fromUtf8 (rawData. data ());
+	else
+	   serviceName	= "utf16 ";
+//	   serviceName	= QString::fromUtf16 (rawData. data ());
+
+	for (int i = serviceName. size (); i < 16; i ++)
+	   serviceName. push_back (QChar (' '));
+
+	signal_FIG11 (serviceName, SId);
+	FIG11 f;
+	f. serviceName	= serviceName;
+	f. shortName	= serviceName;
+	f. SId		= SId;
+	fibLocker. lock ();
+	FIG11_stack. push_back (f);
+	fibLocker. unlock ();
 }
 //
 //////////////////////end of FIG1 ///////////////////////////////////////////
@@ -1842,5 +1906,46 @@ bool    fibDecoder::in_FIG021_stack (const FIG021 &el) {
            if (f. SId == el. SId)
               return true;
         return false;
+}
+
+std::complex<float> fibDecoder::computeLoc (uint8_t zone,
+	                                    const std::vector<uint8_t> &v) {
+int SC	= 0;
+int EC	= 0;
+uint8_t v1 [] = {
+	  1, 0, 1, 1,		// B
+	  0, 1, 1, 1,		// 7
+	  0, 0, 1, 1, 		// 3		
+	  0, 1, 1, 0,		// 6
+	  1, 0, 1, 1,		// B
+	  1, 0, 1, 1		// B
+	};
+
+//	zone = 10;
+	if (v. size () & 0x03 != 0) {
+	   fprintf (stderr, "Panic in size v %d\n", v. size ());
+	   return std::complex<float> (-1, -1);
+	}
+
+	int SE	= ((zone - 1) / 10) * 36;
+	int EE	= (zone - 1) % 10 * 36;
+
+//	for (int i = 0; i < 6; i += 1) {
+	for (int i = 0; i < v. size () / 4; i ++) {
+	   SC = SC * 2 + v [4 * i];
+	   SC = SC * 2 + v [4 * i + 1];
+	   EC = EC * 2 + v [4 * i + 2];
+	   EC = EC * 2 + v [4 * i + 3];
+	}
+	float SC_f	= (float)SC / 4096;
+	SC_f		*= 36;
+	SC_f		+= 18;
+	float EC_f	= (float)EC / 4096;
+	EC_f		*= 36;
+	float SE_f	= SE + (SC_f);
+	float EE_f	= EE + (EC_f);
+	SE_f		= 90 - SE_f;
+	EE_f		= EE_f > 180 ? 360 - EE_f : EE_f;
+	return std::complex<float> (SE_f, EE_f);
 }
 

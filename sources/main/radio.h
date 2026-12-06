@@ -579,7 +579,8 @@ public slots:
 //	void			setFreqList		();
 	void			tell_programType	(uint32_t, int);
 	void			signal_ews		(bool, uint8_t,
-	                                                 uint8_t, uint8_t);
+	                                                 uint8_t, uint8_t,
+	                                                 Complex);
 
 //	signals from the techWindow
 	void			handleAudiodumpButton 	();

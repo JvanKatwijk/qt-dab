@@ -34,7 +34,10 @@ Table of Contents
 
 What is new in Qt-DAB-7.4.1.0
 ======================================================================
-In Qt-DAB-7.4.1.0 some internal changes were makem mainly related to PAD handling. PAD hanling was revisited and is now able to process MSCdatagroups for journaline.
+In Qt-DAB-7.4.1.0
+ * some internal changes were makem mainly related to PAD handling. PAD handling was revisited and is now able to process MSCdatagroups for journaline and start journaline if detected in the PAD sata.
+ * sometimes a www address appears in the dynamic label. Clicking - left hand mouse button - on the dynamic label instructs Qt-DAB to search for www addresses and - if found one - start the systems browser to open the page the address is referring to.
+ * a recent extension to DAB is the so-called **emergency warning system**. Qt-DAB contains a rudementary implementation of handling such a warning. If will signal the user and switch autoamtically to the service coupled to the wwarning.
 
 In Qt-DAB-7.4.0.0 a major change was made wrt to eti handling. While generating eti files was increaded for quite some time, reading eti files was delegated to the eti backend in the eti-stuff repository or by using other programs.
 In Qt-DAB-7.4.0.0 reading and processing eti files is implemented,

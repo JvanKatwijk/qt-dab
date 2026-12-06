@@ -4991,7 +4991,8 @@ void	RadioInterface::enable_scheduler         (bool b) {
 
 void	RadioInterface::signal_ews		(bool b, uint8_t subChId,
 	                                         uint8_t stage,
-	                                         uint8_t incident) {
+	                                         uint8_t incident,
+	                                         Complex location) {
 	if (!b) {
 	   ewsLabel	-> hide ();
 	   channel. ewsOn = false;
@@ -5001,6 +5002,8 @@ void	RadioInterface::signal_ews		(bool b, uint8_t subChId,
 	   return;
 	fprintf (stderr, "Warning on subCh %d, stage %d incident %d",
 	                               subChId, stage, incident);
+	fprintf (stderr, "location %f %f\n",
+	                            real (location), imag (location));
 
 	uint32_t SId;
 	uint8_t SCIds;
