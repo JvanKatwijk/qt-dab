@@ -570,8 +570,8 @@ int32_t	size	= data. size () < (uint32_t)dataGroupLength ?
 	   process_mot (unpacked_data);
 	}
 	else
-	if ((contentType == 0x44a) &&
-	     ((datagroup == 0) || (datagroup == 6))) {
+//	if ((contentType == 0x44a) &&
+	     if ((datagroup == 0) || (datagroup == 6)) {
 	   process_journaline (unpacked_data);
 	}
 	

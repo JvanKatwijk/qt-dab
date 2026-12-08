@@ -49,7 +49,6 @@
 	currentConfig	= new fibConfig	(myRadioInterface);
 	nextConfig	= new fibConfig (myRadioInterface);
 	mjd		= 0;
-	EWS_active	= false;
 	reset ();
 	connect (this, &fibDecoder::signal_FIG00,
 	         myRadioInterface, &RadioInterface::handle_FIG00);
@@ -802,6 +801,7 @@ FIG014 element;
 #define	TRIGGER		1
 #define	SUSTAIN		2
 #define	END		3
+#define	INACTIVE	10
 
 //
 //	8.1.7
@@ -815,9 +815,11 @@ int16_t	used		= 2;			// in Bytes
 int16_t	bitOffset	= 16;
 int16_t	endofFIC	= bitOffset + Length * 8;
 
-
-	if ((CN_bit == 1) && (Length == 0))	// heartbeat, ignore
-	   return;
+	if (ewsState == INACTIVE) {
+	   ewsState = END;
+	   signal_ews	(ewsState, 0, 0, 0, "");
+	}
+	
 	if (PD_bit == 1)	// Discard
 	   return;
 	if (OE_bit == 1)	// other ensemble, for now, ignore
@@ -834,6 +836,10 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	   case PRE_TRIGGER:
 	   {  bitOffset += 2;	// Rfa field
 	      uint8_t Sec_count	= getBits_6 (d, bitOffset);
+	      if (ewsState != PRE_TRIGGER) {
+//	         fprintf (stderr, "seconds to trigger %d\n", Sec_count);
+	         ewsState = PRE_TRIGGER;
+	      }
 	      bitOffset += 6;
 	      break;
 	   }
@@ -854,48 +860,43 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	         uint8_t numOtherDigits	= getBits_3 (d, bitOffset);
 	         std::vector<uint8_t> locs;
 	         bitOffset	+= 3;
-//	         uint8_t Digit_1	= getBits_4 (d, bitOffset);
-//	         bitOffset	+= 4;
-//	         locs. push_back (Digit_1);
-	         for (int i = 0; i < 4; i ++) {
-	            locs. push_back (getBits_1 (d, bitOffset));
-	            bitOffset ++;
-	         }
+	         QString loc = QString ("Z") + QString::number (Zone) + ":";
+	         uint16_t  Digit_1	= getBits_4 (d, bitOffset);
+	         loc += QString::number (Digit_1, 16);
+	         bitOffset += 4;
 	         for (int j = 0; j < numOtherDigits; j ++) {
-	            for (int j = 0; j < 4; j ++) {
-	                locs. push_back (getBits_1 (d, bitOffset));
-	                bitOffset += 1;
-	            }
+	            uint8_t dig = getBits_4 (d, bitOffset);
+	            bitOffset += 4;
+	            loc += QString::number (dig, 16);
 	         }
-		 complex location = computeLoc (Zone, locs);
 	         if (numOtherDigits & 01) 
 	            bitOffset += 4;
-
 	         if (SCF)
 	            bitOffset += 16;
-
-	         if (!EWS_active) {
-	            EWS_active = true;
-//	            signal_ews (true, subChId, stage, incident);
-	            signal_ews (true, subChId, stage, incident, location);
+	         if (ewsState != TRIGGER) {
+	            ewsState = TRIGGER;
+	            signal_ews (ewsState, subChId, stage, incident, loc);
 	         }
 	      }
-	      
 	      break;
 	   }
 
 	   case SUSTAIN:
+	      if (ewsState != SUSTAIN) {
+	         ewsState = SUSTAIN;
+	      }
 	      break;
+
 	   case END:
-	      if (EWS_active)
-	         signal_ews (false, 0, 0, 0, Complex (0, 0));
-	      EWS_active = false;
+	      if (ewsState != END) {
+	         signal_ews (END, 0, 0, 0, "");
+	         ewsState = END;
+	      }
 	      break;
+
 	   default:	// cannot happen
 	      break;
 	}
-
-//	to be researched
 }
 //
 //	FIG0/16	obsolete
@@ -1432,6 +1433,8 @@ void	fibDecoder::reset	() {
 	FIG14_stack.	resize (0);
 	FIG15_stack.	resize (0);
 	FIG16_stack.	resize (0);
+
+	ewsState	= INACTIVE;
 }
 
 //
@@ -1906,46 +1909,5 @@ bool    fibDecoder::in_FIG021_stack (const FIG021 &el) {
            if (f. SId == el. SId)
               return true;
         return false;
-}
-
-std::complex<float> fibDecoder::computeLoc (uint8_t zone,
-	                                    const std::vector<uint8_t> &v) {
-int SC	= 0;
-int EC	= 0;
-uint8_t v1 [] = {
-	  1, 0, 1, 1,		// B
-	  0, 1, 1, 1,		// 7
-	  0, 0, 1, 1, 		// 3		
-	  0, 1, 1, 0,		// 6
-	  1, 0, 1, 1,		// B
-	  1, 0, 1, 1		// B
-	};
-
-//	zone = 10;
-	if (v. size () & 0x03 != 0) {
-	   fprintf (stderr, "Panic in size v %d\n", v. size ());
-	   return std::complex<float> (-1, -1);
-	}
-
-	int SE	= ((zone - 1) / 10) * 36;
-	int EE	= (zone - 1) % 10 * 36;
-
-//	for (int i = 0; i < 6; i += 1) {
-	for (int i = 0; i < v. size () / 4; i ++) {
-	   SC = SC * 2 + v [4 * i];
-	   SC = SC * 2 + v [4 * i + 1];
-	   EC = EC * 2 + v [4 * i + 2];
-	   EC = EC * 2 + v [4 * i + 3];
-	}
-	float SC_f	= (float)SC / 4096;
-	SC_f		*= 36;
-	SC_f		+= 18;
-	float EC_f	= (float)EC / 4096;
-	EC_f		*= 36;
-	float SE_f	= SE + (SC_f);
-	float EE_f	= EE + (EC_f);
-	SE_f		= 90 - SE_f;
-	EE_f		= EE_f > 180 ? 360 - EE_f : EE_f;
-	return std::complex<float> (SE_f, EE_f);
 }
 

@@ -97,6 +97,9 @@
         </item>
         <item>
          <widget class="QLabel" name="ewsLabel">
+          <property name="toolTip">
+           <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The ews label is visible when the ensemble carries FIG15 items, i.e. indicating that it might participate in one or more emergency warning signalling.&lt;/p&gt;&lt;p&gt;As long as no warning is active, the text on the label is blue, as soon as a warning arrives, it will turn red, and Qt-DAB will automatically switch to the service that is attached to the warnoing.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+          </property>
           <property name="text">
            <string>TextLabel</string>
           </property>

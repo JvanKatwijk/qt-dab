@@ -28,7 +28,7 @@
 #include	"errorlog.h"
 //	miniparser for epg
 //	parser is a straightforward recursive descent one
-
+//
 //	input:	a vector delivered by the MOT handler
 //	output:	A QDOMDocument
 

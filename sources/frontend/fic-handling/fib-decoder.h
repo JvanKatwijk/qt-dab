@@ -152,9 +152,7 @@ private:
 	                                         uint16_t flags,
 	                                         uint8_t SubChId);
 
-	bool	EWS_active;
-	std::complex<float> computeLoc		(uint8_t,
-	                                         const std::vector<uint8_t> &);
+	uint8_t	ewsState;
 signals:
 	void	signal_FIG00	();	// change in confug
 	void	signal_FIG010	(int, int, int, int, int, int, int, int, int);
@@ -167,7 +165,8 @@ signals:
 	void	signal_FIG15	(const QString &, uint32_t);
 //	signal	FIG019	// 	service specific announcement change
 //	void	signal_FIG019	(de boodschap)
-	void	signal_ews	(bool, uint8_t, uint8_t, uint8_t, Complex);
+	void	signal_ews	(uint8_t, uint8_t, uint8_t,
+	                               uint8_t, const QString &);
 
 private:
 	

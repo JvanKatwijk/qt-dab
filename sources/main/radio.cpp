@@ -35,6 +35,7 @@
 #include	<QDesktopServices>
 #include	<QScreen>
 #include	<QDomElement>
+#include	<QRegularExpression>
 #include	<fstream>
 #include	"dab-constants.h"
 #include	"mot-content-types.h"
@@ -248,13 +249,8 @@ QString h;
 
 //	and init the up and down button, the select for details button and
 //	the button to show the directory with files 
+	ewsLabel	-> setText ("");
 	QPixmap p;
-	QString labelName =
-	        QString (":res/radio-pictures/ewsIcon.png");
-	p. load (labelName, "png");
-	ewsLabel  -> setPixmap (p. scaled (30, 30,
-                                                 Qt::KeepAspectRatio));
-	ewsLabel	-> hide ();
 //	signal strength icons
 	for (int i = 0; i < 4; i ++) {
 	   QString labelName	=
@@ -762,9 +758,9 @@ void	RadioInterface::startDirect	() {
 
 	if (theDeviceHandler -> isFileInput ()) {
 	   newServices	-> startMode (FILEINPUT, 
-	                              get_serviceOrder (), false);
-//	                              !theConfigHandler ->
-//	                                     get_audioServices_only ());
+	                              get_serviceOrder (), 
+	                              !theConfigHandler ->
+	                                     get_audioServices_only ());
 	   enable_scheduler (false);
 	}
 	else 
@@ -2738,6 +2734,10 @@ void	RadioInterface::stopChannel	() {
 	   theDeviceHandler	-> stopReader	();
 	   theDeviceHandler	-> stopDump	();
 	}
+
+	channel. ewsOn	= false;
+	ewsLabel	-> setStyleSheet ("font-weight: bold; color:black");
+	ewsLabel	-> setText ("ews");
 	newServices		-> clear_ensembleId ();
 	theProcessMonitor. clearTable ();
 	stopSourceDumping	();
@@ -4627,7 +4627,7 @@ mmDescriptor pictures;
 //	the channel description
 QString RadioInterface::findPicture (uint32_t SId, const QString &url) {
 	QString pict  = path_for_epg +
-	                QString::number (channel. Eid, 16). toUpper ()+
+	                QString::number (channel. Eid, 16). toUpper () +
 	                "/" + url;
 
 	pict		= QDir::toNativeSeparators (pict);
@@ -4642,8 +4642,50 @@ QString RadioInterface::findPicture (uint32_t SId, const QString &url) {
 	return "";
 }
 
+QString	RadioInterface::findPictureInCache (uint32_t SId, uint32_t Eid) {
+QString cache	= path_for_epg +
+	          QString::number (channel. Eid, 16). toUpper () + "/";
+QRegularExpression regex ("\\d\\d\\dx\\d\\d\\d");
+	cache		= QDir::toNativeSeparators (cache);
+	QDir theDir (cache);
+	QString filter	= QString::number (SId, 16);
+	QStringList files = theDir. entryList ();
+	QStringList res;
+	for (auto &s : files) {
+	   if (s. endsWith (".png", Qt::CaseInsensitive) &&
+                            s. startsWith (filter, Qt::CaseInsensitive)) {
+	      fprintf (stderr, "adding %s\n", s. toLatin1 (). data ());
+	      res << s;
+	   }
+	}
+	if (res. size () == 0) {
+	   fprintf (stderr, "No files for %s\n", filter. toLatin1 (). data ());
+	   return "";
+	}
+	for (int i = 0; i < res. size (); i ++) {
+	   QRegularExpressionMatch match = regex.match (res [i]);
+	   if (!match. hasMatch ()) 
+	      continue;
+	   QString ss = match. captured (0);
+	   QStringList xx = splitter (ss, "x");
+	   if (xx. size () < 2)
+	      continue;
+	   bool ok;
+	   int x = xx [0]. toInt (&ok);
+	   if (!ok)
+	      continue;
+	   int y = xx [1]. toInt (&ok);
+	   if (!ok)
+	      continue;
+	   return cache + res [i];
+	}
+	
+	return  cache + res [0];
+}
+	                
 bool	RadioInterface::get_serviceLogo (QPixmap &p, uint32_t SId) {
 bool pictureFound	= false;
+
 	for (auto &ss : channel. servicePictures) {
 	   if (ss. serviceId != SId)
 	      continue;
@@ -4654,6 +4696,7 @@ bool pictureFound	= false;
 	      QString pict	= findPicture (SId, ff. url);
 	      if (pict. isEmpty ())
 	         continue;
+	       
 	      bool res = candidate. load (pict, "png");
 	      if (!res)
 	         continue;
@@ -4672,7 +4715,18 @@ bool pictureFound	= false;
 	      }
 	   }
 	}
-	return pictureFound;
+	if (pictureFound)
+	   return true;
+	QString pict = findPictureInCache (SId, channel. Eid);
+	if (pict. isEmpty ())
+	   return false;
+
+	QPixmap candidate;
+	bool res = candidate. load (pict, "png");
+	if (!res)
+	   return false;
+	p = candidate;
+	return true;
 }
 //
 void	RadioInterface::read_pictureMappings (uint32_t Eid) {
@@ -4989,21 +5043,18 @@ void	RadioInterface::enable_scheduler         (bool b) {
         scheduleButton  -> setEnabled (b);
 }
 
-void	RadioInterface::signal_ews		(bool b, uint8_t subChId,
+void	RadioInterface::signal_ews		(uint8_t b, uint8_t subChId,
 	                                         uint8_t stage,
 	                                         uint8_t incident,
-	                                         Complex location) {
-	if (!b) {
-	   ewsLabel	-> hide ();
+	                                         const QString &locString) {
+	if ((b == 2) || (b == 3)) {
+	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:blue");
+	   ewsLabel	-> setText ("ews");
 	   channel. ewsOn = false;
 	   return;
 	}
 	if (channel. ewsOn)
 	   return;
-	fprintf (stderr, "Warning on subCh %d, stage %d incident %d",
-	                               subChId, stage, incident);
-	fprintf (stderr, "location %f %f\n",
-	                            real (location), imag (location));
 
 	uint32_t SId;
 	uint8_t SCIds;
@@ -5015,9 +5066,14 @@ void	RadioInterface::signal_ews		(bool b, uint8_t subChId,
 	   localSelect (serviceName, channel. channelName);
 	   channel. ewsOn	= true;
 	}
-	ewsLabel	-> show ();
-	QMessageBox::warning (this, tr ("Warning"),
-                                       tr ("Emergency Warning is On"));
+	ewsLabel	-> setStyleSheet ("font-weight: bold; color:red");
+	ewsLabel	-> setText ("ews");
+	Complex loc	= computeLoc (locString);
+	if (loc != Complex (-1, -1)) 
+	   fprintf (stderr, "Emergency location %f %f\n", 
+	                                          real (loc), imag (loc));
+//	QMessageBox::warning (this, tr ("Warning"),
+//	                      tr ("Emergency Warning is On"));
 }
 
 void	RadioInterface::handle_urlExtractor	() {
@@ -5030,5 +5086,56 @@ QString address	= extractFirstUrl (dynamicLabel -> text ());
 	}
 	else
 	   fprintf (stderr, "no url\n");
+}
+
+static inline
+float fraction (float x) {
+	return x - std::floor(x);
+}
+
+Complex	RadioInterface::computeLoc	(const QString &locString) {
+//QString testString	= "Z10:B736BB";
+QStringList a = splitter (locString, ":");
+
+	if (a. size () < 2)
+	   return Complex (-1, -1);
+
+	QString ZoneS	= a [0];
+	if (ZoneS [0] != QChar ('Z'))
+	   return Complex (-1, -1);
+
+	ZoneS [0] = '0';
+	bool ok;
+	int Zone	= ZoneS. toInt (&ok);
+
+	uint32_t rest	= a [1]. toInt (&ok, 16);
+	int nrBits	= a [1]. size () * 4;
+	std::vector<uint8_t> bitRow;
+	for (int i = 0; i < nrBits; i++)
+	   bitRow. push_back ((rest >> (nrBits - 1 - i)) & 01);
+//
+//	Interpret groups of 4 bits, two for the SC and 2 for the EC
+	int SC	= 0;
+	int EC	= 0;
+	for (int i = 0; i < a [1]. size (); i ++) {
+	   SC = SC * 2 + bitRow [4 * i];
+           SC = SC * 2 + bitRow [4 * i + 1];
+           EC = EC * 2 + bitRow [4 * i + 2];
+           EC = EC * 2 + bitRow [4 * i + 3];
+	}
+
+	int SE  = ((Zone - 1) / 10) * 36;
+        int EE  = ((Zone - 1) % 10) * 36;
+
+	float SC_f      = (float)SC / 4096;
+        SC_f            *= 36;
+	SC_f            += 18; 
+        float EC_f      = (float)EC / 4096;
+        EC_f            *= 36;
+        float SE_f      = SE + (SC_f);
+        float EE_f      = EE + (EC_f);
+        SE_f            = 90 - SE_f;
+	EE_f            = EE_f > 180 ? EE_f - 360 : EE_f;
+        return std::complex<float> (SE_f, EE_f);
 }
 

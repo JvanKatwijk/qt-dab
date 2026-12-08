@@ -111,9 +111,10 @@ void	journaline_dataHandler::add_to_dataBase (NML * NMLelement) {
 	switch (NMLelement -> GetObjectType ()) {
 	   case NML::INVALID:
 	      return;
-	   case NML::MENU: {
+	   case NML::TITLE:	// title is implicitly handled
+	   case NML::MENU: 
 	   case NML::PLAIN:
-	   case NML::LIST:
+	   case NML::LIST: {
 	      NML::News_t  *x	= new NML::News_t;
 	      x -> object_id 	= NMLelement	-> GetObjectId ();
 	      x -> object_type	= NMLelement	-> GetObjectType ();
@@ -146,7 +147,8 @@ void	journaline_dataHandler::add_to_dataBase (NML * NMLelement) {
 	   break;
 
 	   default:
-	      fprintf (stderr, "SOMETHING ELSE\n");
+	      fprintf (stderr, "unknown journaline element %d\n",
+	                                NMLelement -> GetObjectType ());
 	      break;
 	}
 }

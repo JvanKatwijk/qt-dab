@@ -406,6 +406,7 @@ private:
 	void			read_pictureMappings	(uint32_t);
 	QString			findPicture		(uint32_t SId,
 	                                                 const QString &url);
+	QString			findPictureInCache	(uint32_t, uint32_t);
 	bool			get_serviceLogo		(QPixmap &, uint32_t);
 
 	QString			extractName		(const QString &);
@@ -492,7 +493,9 @@ private:
 
 	void			localSelect_SS		(const QString &,
 	                                                 const QString &);
-     void    enable_scheduler        (bool);
+	void			enable_scheduler	(bool);
+	Complex			computeLoc		(const QString &);
+
 //
 public slots:
 //	signals from the configuration window
@@ -578,9 +581,9 @@ public slots:
 	                                                 
 //	void			setFreqList		();
 	void			tell_programType	(uint32_t, int);
-	void			signal_ews		(bool, uint8_t,
+	void			signal_ews		(uint8_t, uint8_t,
 	                                                 uint8_t, uint8_t,
-	                                                 Complex);
+	                                                 const QString &);
 
 //	signals from the techWindow
 	void			handleAudiodumpButton 	();
