@@ -153,6 +153,7 @@ private:
 	                                         uint8_t SubChId);
 
 	uint8_t	ewsState;
+	std::vector<QString>	last_ews;
 signals:
 	void	signal_FIG00	();	// change in confug
 	void	signal_FIG010	(int, int, int, int, int, int, int, int, int);

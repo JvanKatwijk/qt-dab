@@ -873,8 +873,19 @@ int16_t	endofFIC	= bitOffset + Length * 8;
 	            bitOffset += 4;
 	         if (SCF)
 	            bitOffset += 16;
-	         if (ewsState != TRIGGER) {
+
+	         bool alreadySeen = false;
+	         for (auto &s : last_ews) {
+	            if (s == loc) {
+	               alreadySeen = true;
+	               break;
+	            }
+	         }
+	         if (!alreadySeen) {
 	            ewsState = TRIGGER;
+//	            fprintf (stderr, "nieuw %s\n", 
+//	                                    loc. toLatin1 (). data ());
+	            last_ews. push_back (loc);
 	            signal_ews (ewsState, subChId, stage, incident, loc);
 	         }
 	      }
@@ -1435,6 +1446,7 @@ void	fibDecoder::reset	() {
 	FIG16_stack.	resize (0);
 
 	ewsState	= INACTIVE;
+	last_ews.	resize (0);
 }
 
 //

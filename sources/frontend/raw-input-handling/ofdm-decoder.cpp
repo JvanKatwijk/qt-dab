@@ -83,11 +83,11 @@ DABFLOAT length	= jan_abs (V);
 //	Decoders 1 and 2 differ in the way a scaling is determined for the
 //	different sizes of the input.
 //
-//	Decoder 1 is using a coherent demodulator, copied from
+//	Decoder 3 is using a coherent demodulator, copied from
 //	welle.io (which itself was derived from Qt-DAB), and - according
 //	to the description, the coherent decoder  (CoherentDemodulator) was
-//	added with the help of an AI assistant (Claude Code).
-//	It seems to perform slightly better than 2 and 3
+//	created with the help of an AI assistant (Claude Code).
+//	It seems to perform slightly better than 1 and 2
 //
 	ofdmDecoder::ofdmDecoder	(RadioInterface *mr,
 	                                 int16_t	bitDepth,

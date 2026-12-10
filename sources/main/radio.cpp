@@ -5047,14 +5047,16 @@ void	RadioInterface::signal_ews		(uint8_t b, uint8_t subChId,
 	                                         uint8_t stage,
 	                                         uint8_t incident,
 	                                         const QString &locString) {
+	if (!theConfigHandler -> ewsSelector_active ())
+	   return;
 	if ((b == 2) || (b == 3)) {
 	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:blue");
 	   ewsLabel	-> setText ("ews");
 	   channel. ewsOn = false;
 	   return;
 	}
-	if (channel. ewsOn)
-	   return;
+//	if (channel. ewsOn)
+//	   return;
 
 	uint32_t SId;
 	uint8_t SCIds;
@@ -5092,9 +5094,52 @@ static inline
 float fraction (float x) {
 	return x - std::floor(x);
 }
+//
+//	Simple function for testing the decoder, the function
+//	encodes the coordinates that are passed and generates a
+//	string that can be used as input to the decoder.
+
+QString test (float latitude, float longitude) {
+	latitude	= 90 - latitude;
+	if (longitude < 0)
+	   longitude += 360;
+
+	int Zone	= 10  * (int)((latitude - 18) / 36) +
+	                  (int)(longitude / 36) + 1;
+	uint16_t SC	= (int)(fraction ((latitude - 18) / 36) * 4096);
+	uint16_t EC	= (int)(fraction (longitude / 36) * 4096);
+
+	uint8_t SC_V [12];
+	uint8_t EC_V [12];
+	
+	for (int i = 0; i < 12; i++) {
+	   SC_V [i] =  ((SC >> (12 - 1 - i)) & 01);
+	   EC_V [i] =  ((EC >> (12 - 1 - i)) & 01);
+	}
+
+	uint32_t res	= 0;
+	for (int i = 0; i < 6; i ++) {
+	   res		<<= 1;
+	   res 		|=  SC_V [2 * i] & 0x1;
+	   res		<<= 1;
+	   res		|=  SC_V [2 * i + 1] & 0x1;
+	   res		<<= 1;
+	   res		|=  EC_V [2 * i] & 0x1;
+	   res		<<= 1;
+	   res		|=  EC_V [2 * i + 1] & 0x1;
+	}
+	QString result = QString ("Z") +
+	                 QString::number (Zone) +
+	                 QString (":") +
+	                 QString::number (res, 16);
+	return result;
+}
 
 Complex	RadioInterface::computeLoc	(const QString &locString) {
-//QString testString	= "Z10:B736BB";
+//float	lati	= 30.044;	// coordinates Cairo
+//float	longi	= 31.14;
+//QString testString	= test (lati, longi);
+//QStringList a = splitter (testString, ":");
 QStringList a = splitter (locString, ":");
 
 	if (a. size () < 2)
@@ -5115,27 +5160,28 @@ QStringList a = splitter (locString, ":");
 	   bitRow. push_back ((rest >> (nrBits - 1 - i)) & 01);
 //
 //	Interpret groups of 4 bits, two for the SC and 2 for the EC
-	int SC	= 0;
-	int EC	= 0;
+	int fraction_nz	= 0;
+	int fraction_we	= 0;
 	for (int i = 0; i < a [1]. size (); i ++) {
-	   SC = SC * 2 + bitRow [4 * i];
-           SC = SC * 2 + bitRow [4 * i + 1];
-           EC = EC * 2 + bitRow [4 * i + 2];
-           EC = EC * 2 + bitRow [4 * i + 3];
+	   fraction_nz = fraction_nz * 2 + bitRow [4 * i];
+           fraction_nz = fraction_nz * 2 + bitRow [4 * i + 1];
+           fraction_we = fraction_we * 2 + bitRow [4 * i + 2];
+           fraction_we = fraction_we * 2 + bitRow [4 * i + 3];
 	}
 
-	int SE  = ((Zone - 1) / 10) * 36;
-        int EE  = ((Zone - 1) % 10) * 36;
+	int NZ_blocks  = ((Zone - 1) / 10) * 36 + 18;
+        int WE_blocks  = ((Zone - 1) % 10) * 36;
 
-	float SC_f      = (float)SC / 4096;
-        SC_f            *= 36;
-	SC_f            += 18; 
-        float EC_f      = (float)EC / 4096;
-        EC_f            *= 36;
-        float SE_f      = SE + (SC_f);
-        float EE_f      = EE + (EC_f);
-        SE_f            = 90 - SE_f;
-	EE_f            = EE_f > 180 ? EE_f - 360 : EE_f;
-        return std::complex<float> (SE_f, EE_f);
+	float fraction_nz_f	= (float)fraction_nz / 4096.0;
+        float fraction_we_f	= (float)fraction_we / 4096.0;
+//	fprintf (stderr, "%d -> %f, %d -> %f\n",
+//	                     fraction_nz, fraction_nz_f,
+//	                     fraction_we, fraction_we_f);
+        float latitude		= NZ_blocks + fraction_nz_f * 36;
+        float longitude		= WE_blocks + fraction_we_f * 36;
+        latitude		= 90 - latitude;
+	longitude		= longitude > 180 ?
+	                                longitude - 360 : longitude;
+        return std::complex<float> (latitude, longitude);
 }
 

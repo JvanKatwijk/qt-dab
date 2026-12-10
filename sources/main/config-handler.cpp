@@ -101,7 +101,19 @@ int	index_for_key (int key) {
 /////////////////////////////////////////////////////////////////////////////
 //	selector for left frame labeled "various"
 	variousLabel	-> setStyleSheet ("QLabel {color: yellow}");
-//
+
+//	ewsSelector
+	int ews_allowed	= value_i (dabSettings, CONFIG_HANDLER,
+	                                   "EWS_SELECTOR", 0);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+	connect (ewsSelector, &QCheckBox::checkStateChanged,
+#else
+	connect (ewsSelector, &QCheckBox::stateChanged,
+#endif
+	         this, &configHandler::handle_ewsSelector);
+	if (ews_allowed)
+	   ewsSelector	-> setChecked (true);
+
 //	upload selector
 	int upload = value_i (dabSettings, CONFIG_HANDLER,
 	                              "UPLOAD_ENABLED", 0);
@@ -790,3 +802,15 @@ void	configHandler::set_loadTable	(bool b) {
 	   loadTableButton	-> setToolTip ("In your home directory no TII database was detected, the embedded database can not be refreshed");
 	}
 }
+
+bool	configHandler::ewsSelector_active	() {
+	return ewsSelector	-> isChecked ();
+}
+
+void	configHandler::handle_ewsSelector	(int k) {
+	(void)k;
+	store (dabSettings, CONFIG_HANDLER,
+	                   "EWS_SELECTOR", ewsSelector -> isChecked () ? 1 : 0);
+}
+
+

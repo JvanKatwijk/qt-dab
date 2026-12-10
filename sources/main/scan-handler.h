@@ -62,6 +62,7 @@ public:
 	bool	scan_single	();	
 	bool	scan_continuous	();
 
+	int	get_nrChannels	();
 	QString	getFirstChannel	();
 	QString	getNextChannel	();	
 	QString	getNextChannel	(const QString &);	
@@ -94,6 +95,7 @@ private:
 	QPushButton	*loadKnop;
 	QPushButton	*storeKnop;
 	QComboBox	*scanModeSelector;
+	QLabel		*progressLabel;
 	QCheckBox	*dumpChecker;
 	QSpinBox	*switchStaySetting;
 

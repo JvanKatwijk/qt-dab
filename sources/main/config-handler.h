@@ -46,6 +46,7 @@ public:
 	findfileNames	theFilenameFinder;
 	void	storePosition		();
 	void	set_activeServices	(int);
+	void	set_audioSystem_label	(const QString &);
 
 	void	set_loadTable		(bool);
 //	the value extractors
@@ -53,7 +54,7 @@ public:
 	int	get_serviceOrder	();
 	int	switchDelayValue	();
 
-	void	set_audioSystem_label	(const QString &);
+	bool	ewsSelector_active	();
 	bool	upload_selector_active	();
 	bool	upload_active		();
 	bool	closeDirect_active	();
@@ -106,6 +107,8 @@ private slots:
 	void	handle_tiiThreshold		(int);
 	void	handle_allTIISelector		(int);
 	void	handle_switchDelaySetting	(int);
+
+	void	handle_ewsSelector		(int);
 	void	handle_upload_selector		(int);
 	void	handle_dumpmodeSelector		(int);
 

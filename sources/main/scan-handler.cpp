@@ -153,9 +153,11 @@ QString scanmodeText (int e) {
 	loadKnop		= new QPushButton ("load scanfile");
 	storeKnop		= new QPushButton ("store scanfile");
 	scanModeSelector	= new QComboBox ();
+	progressLabel		= new QLabel ();
         contentWidget		= new QTableWidget (0, 4);
 	QHBoxLayout *LH		= new QHBoxLayout ();
 	QHBoxLayout *LH_2	= new QHBoxLayout ();
+	QHBoxLayout *LH_3	= new QHBoxLayout ();
 	switchStaySetting	= new QSpinBox ();
 	switchStaySetting	-> setMinimum	(20);
 	switchStaySetting	-> setSingleStep (20);
@@ -171,11 +173,13 @@ QString scanmodeText (int e) {
 	LH_2		-> addWidget (defaultStore);
 	LH_2		-> addWidget (loadKnop);
 	LH_2		-> addWidget (storeKnop);
+	LH_3		-> addWidget (scanModeSelector);
+	LH_3		-> addWidget (progressLabel);
 	QVBoxLayout *LV	= new QVBoxLayout ();
 	LV		-> addWidget (kopLine);
 	LV		-> addLayout (LH);
 	LV		-> addLayout (LH_2);
-	LV		-> addWidget (scanModeSelector);
+	LV		-> addLayout (LH_3);
 	LV		-> addWidget (contentWidget);
         this ->  setLayout (LV);
 	this ->  setWindowTitle ("scan monitor");
@@ -358,6 +362,7 @@ void	scanHandler::handle_startKnop () {
 	clearTable ();
 	totalServices	= 0;
 	startScanning ();
+	progressLabel	-> setText ("");
 	scanning. store (true);
 }
 
@@ -472,7 +477,26 @@ QString dir     =
            store (dabSettings, DAB_GENERAL,  S_SCANFILE_PATH, dir);
 }
 
+int	scanHandler::get_nrChannels	() {
+int cnt	= 0;
+int channel	= 0;
+	while (selectedBand [channel]. fKHz != 0)  {
+           if (selectedBand [channel]. scan)
+	      cnt ++;
+	   channel ++;
+	}
+	fprintf (stderr, "aantal channels %d\n", cnt);
+	return cnt;
+}
+
+static int channelCount = 0;
 QString	scanHandler::getFirstChannel	() {
+	if (scanMode == SCAN_SINGLE) {
+	   channelCount = 1;
+	   int nrChannels	= get_nrChannels ();
+	   progressLabel -> setText ("scanning 1 of " +
+	                                QString::number (nrChannels));
+	}
 	currentChannel = 0;
 	while ((selectedBand [currentChannel]. fKHz != 0) &&
 	                 (!selectedBand [currentChannel]. scan )) 
@@ -489,6 +513,13 @@ QString	scanHandler::getNextChannel	() {
 	       (!selectedBand [currentChannel]. scan )) {
 	   fprintf (stderr, "Skipping channel %d\n", currentChannel);
            currentChannel ++;
+	}
+	if (scanMode == SCAN_SINGLE) {
+	   progressLabel -> setAlignment(Qt::AlignRight);
+	   channelCount ++;
+	   progressLabel -> setText ("scanning  " +
+	                             QString::number (channelCount) + " of " +
+	                             QString::number (get_nrChannels ()));
 	}
 	
 //	are we at the end of the list?

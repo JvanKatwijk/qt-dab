@@ -88,11 +88,11 @@ uint16_t segmentNumber	= 0;
 	x2	= getBits (data, next + 8 * 2, 8);	
 	(void)x2;
 	if (x0 == 0xd3 && x1 == 0) {
-	   for (int i = 0; i < 25; i ++) {
-	      uint8_t xx = getBits (data, next + 8 * i, 8);
-	      fprintf (stderr, "%x%x ", xx >> 4, xx & 0xF);
-	   }
-	   fprintf (stderr, "\n");
+//	   for (int i = 0; i < 25; i ++) {
+//	      uint8_t xx = getBits (data, next + 8 * i, 8);
+//	      fprintf (stderr, "%x%x ", xx >> 4, xx & 0xF);
+//	   }
+//	   fprintf (stderr, "\n");
 	}
 	//
 	//	the data can be found at next / 8 

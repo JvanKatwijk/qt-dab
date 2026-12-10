@@ -178,6 +178,7 @@ float	Log10_2 = 0.4342944819f;  // == 1.0f / std::log(10.0f)
 }
 
 #endif
+
 //	Weight of a symbol in the average of the noise of the data symbols
 static const float dataNoiseAlpha = 0.05f;
 
