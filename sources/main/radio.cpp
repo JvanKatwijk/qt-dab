@@ -218,7 +218,8 @@ QString h;
 	globals. frameBuffer		= &theFrameBuffer;
 	globals. stdDevBuffer		= &stdDevBuffer;
 	globals. carrierBuffer		= &carrierBuffer;
-//
+
+	ewsWindow_p. reset ();
 //	threshold is used in the correlation
 	globals. threshold		=
 	          value_i (theQSettings, DAB_GENERAL, "threshold", 3);
@@ -2418,6 +2419,7 @@ void	RadioInterface::stopService	(dabService &s) {
 	channelTimer. stop ();
 	stopMuting	();
 	announcement_stop (s. SId);
+	ewsWindow_p. reset ();
 	setSoundLabel (false);
 	channel. audioActive	= false;
 
@@ -2758,6 +2760,7 @@ void	RadioInterface::stopChannel	() {
 	   theContentTable = nullptr;
 	}
 
+	ewsWindow_p. reset ();
 //	note framedumping - if any - was already stopped
 //	ficDumping - if on - is stopped here
 	if (theFrontendHandler != nullptr) {
@@ -5043,39 +5046,58 @@ void	RadioInterface::enable_scheduler         (bool b) {
         scheduleButton  -> setEnabled (b);
 }
 
-void	RadioInterface::signal_ews		(uint8_t b, uint8_t subChId,
+#define	PRE_TRIGGER	0
+#define	TRIGGER		1
+#define	SUSTAIN		2
+#define	END		3
+
+void	RadioInterface::ewsWindow_closed	() {
+}
+
+void	RadioInterface::signal_ews		(uint8_t phase,
+	                                         uint8_t subChId,
 	                                         uint8_t stage,
 	                                         uint8_t incident,
 	                                         const QString &locString) {
-	if (!theConfigHandler -> ewsSelector_active ())
+
+static int prevStage	= -1;
+
+//	fprintf (stderr, "phase = %d, stage = %d\n", phase, stage);
+	(void)incident;
+	if ((stage == 7)  || !theConfigHandler -> ewsSelector_active ())
 	   return;
-	if ((b == 2) || (b == 3)) {
+
+	if (phase == END) {
 	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:blue");
 	   ewsLabel	-> setText ("ews");
+	   ewsWindow_p. reset ();
 	   channel. ewsOn = false;
 	   return;
 	}
-//	if (channel. ewsOn)
-//	   return;
 
-	uint32_t SId;
-	uint8_t SCIds;
+	if ((phase == SUSTAIN) && (stage = prevStage))
+	   return;
+
+	prevStage = stage;
+
+	if (stage == 2) 	// repeat
+	   return;
+//	Fetch the service handling the info
+	uint32_t SId; uint8_t SCIds;
 	theFrontendHandler	-> from_subCh_toId (subChId, SId, SCIds);
+	QString serviceName; QString shortName;
 	if (SId != 0) {
-	   QString serviceName; QString shortName;
 	   theFrontendHandler	-> getServiceName (serviceName, shortName,
 	                                                         SId, SCIds);
 	   localSelect (serviceName, channel. channelName);
 	   channel. ewsOn	= true;
 	}
+
 	ewsLabel	-> setStyleSheet ("font-weight: bold; color:red");
 	ewsLabel	-> setText ("ews");
 	Complex loc	= computeLoc (locString);
-	if (loc != Complex (-1, -1)) 
-	   fprintf (stderr, "Emergency location %f %f\n", 
-	                                          real (loc), imag (loc));
-//	QMessageBox::warning (this, tr ("Warning"),
-//	                      tr ("Emergency Warning is On"));
+	ewsWindow_p. reset (new ewsWindow (this));
+	ewsWindow_p	-> update (serviceName, stage, loc);
 }
 
 void	RadioInterface::handle_urlExtractor	() {

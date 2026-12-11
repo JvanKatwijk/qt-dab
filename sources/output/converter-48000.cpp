@@ -26,8 +26,7 @@
 /*
  */
 	converter_48000::converter_48000 (RadioInterface *mr):
-	                                   lowpass_16_48 (5,  8, 48000),
-	                                   lowpass_24_48 (5, 12, 48000),
+	                                   upFilter_16_48 (3, 7, 16000),
 	                                   upFilter_24_48 (2, 5, 24000),
 	                                   upFilter_32_96 (3, 9, 32000) {
 	(void)mr;
@@ -75,15 +74,11 @@ int	teller = 0;
 	   std::complex<float> X =
 	                std::complex<float> (3 * real (inV [i]) / 32767.0,
 	                                     3 * imag (inV [i]) / 32767.0);
-	   X = lowpass_16_48. Pass (X);
-	   out [teller ++] = real (X);
-	   out [teller ++] = imag (X);
-	   X = lowpass_16_48. Pass (std::complex<float> (0, 0));
-	   out [teller ++] = real (X);
-	   out [teller ++] = imag (X);
-	   X = lowpass_16_48. Pass (std::complex<float> (0, 0));
-	   out [teller ++] = real (X);
-	   out [teller ++] = imag (X);
+	   std::vector<std::complex<float>> V = upFilter_16_48. process (X);
+	   for (int j = 0; j < V. size (); j ++) {
+	      out [teller ++] = real (V [j]);
+	      out [teller ++] = imag (V [j]);
+	   }
 	}
 	dump (out. data (), teller / 2);
 	return teller;
@@ -106,12 +101,6 @@ int teller	= 0;
 	      out [teller ++] = real (V [j]);
 	      out [teller ++] = imag (V [j]);
 	   }
-//	   X = lowpass_24_48. Pass (X);
-//	   out [teller ++] = real (X);
-//	   out [teller ++] = imag (X);
-//	   X = lowpass_24_48. Pass (std::complex<float> (0, 0));
-//	   out [teller ++] = real (X);
-//	   out [teller ++] = imag (X);
 	}
 	dump (out. data (), teller / 2);
 	return teller;

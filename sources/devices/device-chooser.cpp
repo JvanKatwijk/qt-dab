@@ -132,7 +132,7 @@
 	
 	deviceList. push_back (deviceItem ("select input", NO_ENTRY));
 	deviceList. push_back (deviceItem ("stop running", DEFAULT_DEVICE));
-	addtoList ("stop device");
+	addtoList ("no device");
 	deviceList. push_back (deviceItem ("file input", FILE_INPUT));
 	addtoList ("file input");
 #ifdef	HAVE_SDRPLAY_V3

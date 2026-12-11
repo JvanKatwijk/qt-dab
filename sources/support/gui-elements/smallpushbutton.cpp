@@ -24,14 +24,24 @@
 
 	smallPushButton::smallPushButton (QWidget *parent):
 	                                  QPushButton (parent) {
+QSize	temp = QPushButton::sizeHint ();
+//	setFixedSize (temp. rheight (), temp. rheight ());
+	setFixedSize (30, 30);
+	setStyleSheet ("padding: 0px");
 }
 
 	smallPushButton::~smallPushButton () {}
 
+
+QSize	smallPushButton::minimumSizeHint () const {
+	return QSize (30, 30);
+}
+
 QSize	smallPushButton::sizeHint ()const {
 QSize	temp = QPushButton::sizeHint ();
 //	return QSize (1 * temp. rwidth () / 4, temp. rheight ());
-	return QSize (1 * temp. rwidth () / 4, 7 * temp. rheight () / 8);
+//	return QSize (1 * temp. rwidth () / 4, 7 * temp. rheight () / 8);
+	return QSize (30, 30);
 }
 
 void	smallPushButton::mousePressEvent (QMouseEvent *e) {

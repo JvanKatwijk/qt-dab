@@ -211,6 +211,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	   ./sources/main/config-handler.h 
 	   ./sources/main/tech-window.h 
 	   ./sources/main/copyrightLabel.h 
+	   ./sources/main/ewsWindow.h 
 	   ./sources/main/dxDisplay.h 
 	   ./sources/main/process-monitor.h
 	   ./sources/main/audio-selector.h 
@@ -377,6 +378,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	   ./sources/main/viewer/view-handler.cpp
 	   ./sources/main/viewer/channel-viewer.cpp
 	   ./sources/main/copyrightLabel.cpp 
+	   ./sources/main/ewsWindow.cpp 
 	   ./sources/main/tech-window.cpp 
 	   ./sources/main/config-handler.cpp 
 	   ./sources/main/dxDisplay.cpp 

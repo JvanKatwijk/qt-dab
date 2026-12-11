@@ -32,6 +32,7 @@ Q_OBJECT
 public:
 	smallPushButton		(QWidget *);
 	~smallPushButton	();
+QSize	minimumSizeHint		()const;
 QSize	sizeHint		()const;
 void	mousePressEvent (QMouseEvent *e);
 signals:

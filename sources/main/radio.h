@@ -75,6 +75,7 @@
 
 #include	<QScopedPointer>
 #include	"journaline-datahandler.h"
+#include	"ewsWindow.h"
 
 class	serviceViewer;
 class	copyrightText;
@@ -306,6 +307,7 @@ private:
 	contentTable			*theContentTable;
 	contentTable			*theScanTable;
 	copyrightText			*thecopyrightLabel;
+	QScopedPointer<ewsWindow>	ewsWindow_p;
 	QSettings			*theQSettings;
 #ifdef	HAVE_PLUTO_RXTX
 	dabStreamer			*theDabStreamer;
@@ -501,6 +503,7 @@ public slots:
 //	signals from the configuration window
 	void			startDirect			();
 	void			copyrightText_closed		();
+	void			ewsWindow_closed		();
 	void			handle_tiiThreshold		(int);
 	void			handle_tiiCollisions		(int);
 	void			handle_activeServices		();
