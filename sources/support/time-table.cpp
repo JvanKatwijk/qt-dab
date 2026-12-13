@@ -38,21 +38,21 @@
 //	showing a time table - the relevant xml file, decodes it
 //	and shows the result.
 //	
-	timeTableHandler::timeTableHandler (const QString &path,
+	timeTableHandler::timeTableHandler (const QString &path_for_epg,
 	                                    QSettings *dabSettings_p):
 	                                          superFrame (nullptr) {
 	(void)dabSettings_p;
 
-	path_for_files	= path;
-	QHBoxLayout *lo	= new QHBoxLayout;
-	left	= new QPushButton ("prev");
+	this -> path_for_epg	= path_for_epg;
+	QHBoxLayout *lo		= new QHBoxLayout;
+	left			= new QPushButton ("prev");
 	left	-> setToolTip ("set the date one day back");
-	serviceLabel	= new QLabel ();
-	serviceLogo	= new QLabel ();
-	dateLabel	= new QLabel ();
-	right	= new QPushButton ("next");
+	serviceLabel		= new QLabel ();
+	serviceLogo		= new QLabel ();
+	dateLabel		= new QLabel ();
+	right			= new QPushButton ("next");
 	right	-> setToolTip ("set the date one day forward");
-	rem	= new QPushButton ("remove");
+	rem			= new QPushButton ("remove");
 	QString qss = QString("background-color:red");
 	rem	-> setStyleSheet(qss);
 	rem	-> setToolTip ("remove the xml files for the current date");
@@ -83,25 +83,15 @@
 	addRow ();
 	connect (rem, &QPushButton::clicked,
 	         this, &timeTableHandler::deleteFiles);
+
 }
 
 	timeTableHandler::~timeTableHandler   () {
+	hide ();
 	clear ();
 	delete	programDisplay;
 }
 
-QString timeTableHandler::find_xmlFile (QDate& theDate,
-	                                uint32_t Eid, uint32_t Sid) {
-	(void)Eid;
-	char temp [40];
-	const char * formatString;
-	formatString = "%4d%02d%02d_%4X_SI.xml";
-	sprintf (temp, formatString,
-	                 theDate. year (), theDate. month (),
-	                 theDate. day (), Sid);
-	return path_for_files + QString (temp);
-}
-  
 void	timeTableHandler::setUp		(const QDate &theDate,
 	                                 uint32_t Eid, uint16_t SId,
 	                                 const QString &serviceName) {
@@ -116,6 +106,7 @@ void	timeTableHandler::setUp		(const QDate &theDate,
 	serviceLogo	-> setPixmap (QPixmap ());
 	dateOffset	= 0;
 	start (dateOffset);
+	fprintf (stderr, "we gaan starten\n");
 }
 //
 //	The setup function is called, but it is not certain
@@ -141,15 +132,23 @@ void	timeTableHandler::start (int dateOffset) {
 	currentDate	= startDate. addDays (dateOffset);
 	dateLabel	-> setText (currentDate. toString ());
 	serviceLabel	-> setText (serviceName);
-	QString fileName = find_xmlFile (currentDate, ensembleId,
-	                                       serviceId);
+	QString fileName = findfileNames::epgName (path_for_epg, currentDate,
+	                            ensembleId, serviceId);
+	fprintf (stderr, "filename %s\n", fileName. toLatin1 (). data ());
+	if (fileName == "") {
+	   hide ();
+	   return;
+	}
 	QFile f = QFile (QDir::toNativeSeparators (fileName));
 	if (!f. open (QIODevice::ReadOnly)) {
 	   serviceLabel -> setText ("no datafile available");
-//	   fprintf (stderr, "Looking for %s\n", fileName. toLatin1 (). data ());
-	   show ();
+	   fprintf (stderr, "Looking for %s\n", fileName. toLatin1 (). data ());
+//	   show ();
 	   return;
 	}
+
+	fprintf (stderr, "Show now?\n");
+	show ();
 	QDomDocument doc;
 	doc. setContent (&f);
 	f. close ();
@@ -165,6 +164,7 @@ void	timeTableHandler::start (int dateOffset) {
 	   show ();
 	   return;
 	}
+	fprintf (stderr, "Er is information\n");
 	scheduleDescriptor d =
 	       process_schedule (theSchedule, currentDate, 
 	                         ensembleId, serviceId);
@@ -173,6 +173,7 @@ void	timeTableHandler::start (int dateOffset) {
 	}
 	display (d);
 	show ();
+	fprintf (stderr, "zichtbaar nu?\n");
 }
 
 scheduleDescriptor timeTableHandler::
@@ -334,7 +335,7 @@ QString res;
 }
 
 void	timeTableHandler::deleteFiles () {
-QString dirName = path_for_files + QString::number (currentEid, 16). toUpper () + "/";
+QString dirName = path_for_epg + QString::number (currentEid, 16). toUpper () + "/";
 QDir directory (dirName);
 QStringList files = directory.entryList(QStringList() << "*.xml" ,QDir::Files);
 	

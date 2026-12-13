@@ -8,7 +8,7 @@ endif()
 include(${CMAKE_CURRENT_LIST_DIR}/cmake/Modules/CMakeFunctions.cmake)
 
 project(Qt-DAB VERSION 6)
-set (objectName qt-dab-7.3.1)
+set (objectName qt-dab-7.4.1)
 set (objectName "Qt-DAB")
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -24,7 +24,7 @@ endif()
 add_definitions(-DAPP_NAME="${objectName}")
 add_definitions(-DPRJ_NAME="${PROJECT_NAME}")
 add_definitions(-DPRJ_VERS="${PROJECT_VERSION}")
-add_definitions(-DVERSION="7.3.0")
+add_definitions(-DVERSION="7.4.1")
 add_definitions(-DVITERBI="scalar")
 
 if(MINGW)
@@ -217,6 +217,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	   ./sources/main/audio-selector.h 
 	   ./sources/main/scan-handler.h 
 	   ./sources/main/mutetimeSelector.h 
+	   ./sources/main/ewsWindow.h
 	   ./sources/eti-handler/eti-generator.h 
 	   ./sources/frontend/frontend-handler.h
 	   ./sources/frontend/tii-detector-1.h 
@@ -386,6 +387,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	   ./sources/main/audio-selector.cpp 
 	   ./sources/main/scan-handler.cpp 
 	   ./sources/main/mutetimeSelector.cpp 
+	   ./sources/main/ewsWindow.cpp 
 	   ./sources/eti-handler/eti-generator.cpp 
 	   ./sources/frontend/frontend-handler.cpp 
 	   ./sources/frontend/tii-detector-1.cpp 
@@ -531,6 +533,7 @@ add_definitions (-D__THREADED_BACKEND__)	# uncomment for use for an RPI
 	     ./sources/main/viewer/database.h
 	     ./sources/main/audio-selector.h
 	     ./sources/main/mutetimeSelector.h 
+	     ./sources/main/ewsWindow.h 
 	     ./sources/update/updatechecker.h
 	     ./sources/main/process-monitor.h
 	     ./sources/main/scan-handler.h 

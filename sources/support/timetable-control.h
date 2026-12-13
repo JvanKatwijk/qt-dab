@@ -41,7 +41,8 @@ class	timeTableHandler;
 class	timeTableControl: public superFrame {
 Q_OBJECT
 public:
-		timeTableControl (QString &ensemble, uint32_t EId,
+		timeTableControl (const QString &path_for_epg,
+	                          QString &ensemble, uint32_t EId,
 	                          std::vector<basicService> &services,
 	                          QDate today,
 	                          QSettings	*);
@@ -61,6 +62,7 @@ private:
 	int32_t		EId;
 	QDate		today;
 	QSettings	*dabSettings;
+	QString		path_for_epg;
 	QString		path_for_files;
 	std::vector<element> otherTable;
 	timeTableHandler *serviceHandler;

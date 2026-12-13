@@ -53,6 +53,7 @@ public:
 	void	setUp		(const QDate &, uint32_t,
 	                                uint16_t, const QString &);
 	void	addLogo		(const QPixmap &);
+	void	start		(int);
 private:
 	void		addRow		();
 	void		addHeader	(const scheduleDescriptor &);
@@ -72,17 +73,14 @@ private:
 	uint32_t	serviceId;
 	int		dateOffset;
 	int		currentEid;
-	void		start		(int);
 	scheduleDescriptor	process_schedule (const QDomElement &,
 	                                          QDate, 
 	                                          uint32_t &ensembleId,
 	                                          uint32_t &serviceId);
 
-	QString		find_xmlFile (QDate& theDate,
-                                      uint32_t Eid, uint32_t Sid);
-QString fileName;
+	QString fileName;
 
-	QString		path_for_files;
+	QString		path_for_epg;
 private slots:
 	void		handleLeft	();
 	void		handleRight	();

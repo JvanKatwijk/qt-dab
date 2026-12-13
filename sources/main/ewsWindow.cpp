@@ -26,9 +26,13 @@
 
 #include	"ewsWindow.h"
 
-	ewsWindow::ewsWindow (RadioInterface *theCaller):
+#include	"settings-handler.h"
+#include	"distances.h"
+
+	ewsWindow::ewsWindow (RadioInterface *theCaller, QSettings *s):
 	                                            superFrame (nullptr) {
 //
+	dabSettings	= s;
 	titleLabel	= new QLabel;
 	titleLabel	-> setAlignment (Qt::AlignCenter);
 	titleLabel	-> setText ("<b>Emergency Warning</b>");
@@ -65,14 +69,31 @@
 
 void	ewsWindow::update	(const QString &serviceName,
 	                         int stage, Complex loc) {
-	m1_Label	-> setText ("An emergency warning is issued");
-	m2_Label	-> setText ("therefore, we switched to");
-	m3_Label	-> setText (serviceName);
+	m1_Label	-> setText ("An emergency warning is issued, ");
+	m2_Label	-> setText ("therefore, we switched to " + serviceName);
 	if (stage == 3)
-	   m4_Label	-> setText ("emergency is critical\n");
-	QString m5	= "Location (" + QString::number (real (loc)) +
+	   m3_Label	-> setText ("emergency is critical\n");
+	QString m4	= "Location (" + QString::number (real (loc)) +
 	                                 ", " +
 	                                 QString::number (imag (loc)) + ")";
+
+	m4_Label	-> setText (m4);
+	position home;
+	home. latitude	= value_f (dabSettings, MAP_HANDLING,
+                                                HOME_LATITUDE, 52.22f);
+        home. longitude =
+                         value_f (dabSettings, MAP_HANDLING,  
+                                                HOME_LONGITUDE, 4.54f);
+	position target;
+	target. latitude	= real (loc);
+	target. longitude	= imag (loc);
+	float theDistance	= distance (home, target);
+	float azimut		= corner  (home, target);
+	fprintf (stderr, "Distance %f, azimut %f\n", theDistance, azimut);
+	QString m5	= "Distance to home " +
+	                  QString::number (theDistance) +
+	                  "  Azimut " +
+	                  QString::number (azimut);
 	m5_Label	-> setText (m5);
 	m6_Label	-> setText ("that service contains audio telling about the emergency");
 }

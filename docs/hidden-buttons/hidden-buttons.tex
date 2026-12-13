@@ -35,10 +35,18 @@ The Netherlands}
 \ \\
 In recent versions of Qt-DAB some buttons were removed, and the functionality replaced by clickable labels or icons. This was done - mainly - to bring some
 functionality to the main window without adding an enormous list of buttons.
+\begin{center}
+\includegraphics[width=140mm]{qt-dab-7.4-a.png}
+\end{center}
 \par
-Here we briefly specify the {\em clickable elements}, all {\em clickable labels} in Qt,  in the main window of Qt-DAB.
+In this document we briefly specify the {\em clickable elements}, all {\em clickable labels} in Qt,  in the main window of Qt-DAB.
 
+\newpage
+\section{The top line}
 \paragraph{The ensemble name}
+\begin{center}
+\includegraphics[width=110mm]{ensemble-name.png}
+\end{center}
 The {\em ensemble name} as specified on the top left is written onto a {\em clickable label}.
 \par
 Clicking with the {\em left hand} mouse button on this area (assuming Qt-DAB already decoded the ensemble name) shows (or - if visible - hideas) the content table as show below.
@@ -49,7 +57,7 @@ Clicking with the {\em left hand} mouse button on this area (assuming Qt-DAB alr
 Clicking with the {\em right hand} mouse button on the ensemble name, again under the assumption that an ensemble was detected, starts - or stops - dumping the input samples into a file.
 First a menu appears where a filename ca be specified, then a small window appears, showing the progress of the dumping.
 \begin{center}
-\includegraphics[width=80mm]{dump-window.png}
+\includegraphics[width=100mm]{dump-window.png}
 \end{center}
 The {\em configuration and control} window contains a selector labeled
 {\em input dump in xml} (set by default) that - when set tells Qt-DAB to use the xml format for dumping, if not set the PCM (i.e. ".wav") is used. Note that Qt-DAB is perfectly able to generate (and read back) PCM type files larger than 4 Gb.
@@ -65,10 +73,17 @@ The copyright symbol is written onto a clickable label, touching controls the vi
 \begin{center}
 \includegraphics[width=80mm]{topline.png}
 \end{center}
-The {\em blue/yellow} icon is shown on a clickable label, touching the label with the mouse instructs Qt-DAB to show in a separate window the directory (folder)
-in which Qt-DAB stores items as slides, some dumps etc.
+The {\em blue/yellow} icon is shown on a clickable label. Touching the label with the mouse instructs Qt-DAB to show in a separate window the directory (folder)
+{\em Qt-DAB-files-7}.
+Qt-DAB stores the data it generates in this directory or in subdirectories within this directory.
+
+Typical examples are a {\em log file} and an {\em error logfile}. Slides are stored in subdirectories (named after the ensemble name) of the directory {\em slides}. Source dumps are stored in the directory {\em rawdump} for RIFF type
+output, and in the directory {\em xmlDump} for xml type files.
+EPG/SPI data, i.e. icons and xml files for the time tables, are stored in
+subdirectories of the directory {\em EpgData}.
+
 \begin{center}
-\includegraphics[width=80mm]{dabfolder.png}
+\includegraphics[width=100mm]{dabfolder.png}
 \end{center}
 \paragraph{The blue icon}
 \begin{center}
@@ -78,6 +93,29 @@ The {\em small blue} icon is shown on a clickable label, touching the label with
 \begin{center}
 \includegraphics[width=50mm]{devicelist.png}
 \end{center}
+\paragraph{The ews indicator}
+\begin{center}
+\includegraphics[width=80mm]{topline.png}
+\end{center}
+The indicator labeled {\em ews} - if shown - tells the ensemble may issue an
+emergency warning. The color {\em red} as shown here tells that such a warning
+is being processed. 
+\paragraph{The spi indicator}
+\begin{center}
+\includegraphics[width=80mm]{topline.png}
+\end{center}
+The indicator labeled {\em spi} is shown on a clickable label.
+If shown, it tells that an EPG/SPI service was started automatically by Qt-DAB. The EOG.SPI service runs in the background.
+The indicator - if shown - controls the visibility of a small window displaying potential EPG (i.e. Electronic Program Guide) data for the ensemble.
+\begin{center}
+\includegraphics[width=50mm]{epg-window.png}
+\includegraphics[width=50mm]{timetable-window.png}
+\end{center}
+Note that building up EPG data takes time. The EPG data is stored in a
+subdirectory of the directory {\em EpgData} that is contained
+in the directory {\em Qt-DAB-files-7}.
+The name of the directory where the data is stored (as ".xml" file) is
+the string version of the Eid, a 4 digit hexadecimal number.
 \paragraph{The SNR indicator}
 \begin{center}
 \includegraphics[width=80mm]{topline.png}
@@ -86,30 +124,35 @@ The SNR indicator at the top right of the window is displayed on a clickable lab
 \begin{center}
 \includegraphics[width=80mm]{snr-window.png}
 \end{center}
+\section{The second line}
 \paragraph{The list/book style style indicator}
 \begin{center}
 \includegraphics[width=80mm]{second-line.png}
 \end{center}
-The {\em list/bool style} icon on the second line is displayed on a clickable label, touching it controls the visibility of the {\em technical data}, where info on the selected audio service is displayed. Since version 7.3.0 the technical
+The {\em list/bool style} icon on the second line is displayed on a clickable label, touching it controls the visibility of the {\em technical data}, where info on the selected audio service is displayed.
+Since version 7.3.0 the technical window is part of the main window, but its
+visibility is controlled.
 \begin{center}
-\includegraphics[width=95mm]{full-mainwindow.png}
-\includegraphics[width=70mm]{short-mainwindow.png}
+\includegraphics[width=120mm]{qt-dab-7.4-a.png}
+\includegraphics[width=120mm]{qt-dab-7.4-b.png}
 \end{center}
-data is implemented as a separate frame in the main window.
-\paragraph{The EPG icon}
+\paragraph{The EPG indicator}
 \begin{center}
 \includegraphics[width=80mm]{second-line.png}
 \end{center}
-The {\em EPG icon} is displayed on a clickable window. It is ONLY shown if the current ensemble contains an EPG/SPI type service. In the Netherlands, the ensembles do not contain such a service, the icon is not shown. If the icon is shown, it controls the visibility of a small window displaying potential EPG (i.e. Electronic Program Guide) data.
+
+The {\em EPG indicator} is displayed on a clickable label.
+It is only showwn when a time table ebtry for the current day is available
+for the currently selected service. Clicking on it shows - if available -
+the timetable.
 \begin{center}
-\includegraphics[width=50mm]{epg-window.png}
 \includegraphics[width=50mm]{timetable-window.png}
 \end{center}
-Note that building up EPG data takes time.
-\paragraph{The speaker symbol}
 \begin{center}
+\section{The third line}
 \includegraphics[width=80mm]{third-line.png}
 \end{center}
+\paragraph{The speaker symbol}
 The speaker symbol shows whether or not sound is emitted. The icon itself is - as the others mentioned here - displayed on a clickable label.
 \par
 Touching with the {\em left hand} mouse button controls {\em muting} the audio. On clicking the audio is muted and the main window shows a counter telling the duration of muting the sound. Of course, clicking again stops muting.
@@ -121,6 +164,7 @@ When touching  with the the {\em right hand} mouse button, a small separate wind
 \begin{center}
 \includegraphics[width=40mm]{muting-time.png}
 \end{center}
+\section{The bottom line}
 \paragraph{Touching the transmitter line}
 The bottom line of the right (middle) part of the main window shows the name of one of the transmitters, detected by Qt-DAB in the current ensemble.
 The text is displayed on a clickable label, touching it controls the visibility of a separate window showing details of ALL transmitters detected in the current channel.

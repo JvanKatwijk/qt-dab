@@ -1652,7 +1652,7 @@ void	fibDecoder::audioData (uint32_t SId, uint8_t SCIds, audiodata &ad) {
 	      }
 	      ad. programType = 0;	// default
 	      for (auto &h : currentConfig ->  FIG013_stack) {
-	         if ((ad. SId == h. SId) && (ad. SCIds == h. SCIds)) {
+	         if (((uint32_t)ad. SId == h. SId) && (ad. SCIds == h. SCIds)) {
 	            ad. appType = h. Apptype;
 	            break;
 	         }

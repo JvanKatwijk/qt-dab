@@ -124,9 +124,9 @@ int32_t	tdc_dataHandler::handleFrame_type_0 (uint8_t *data,
 	                                     int32_t offset, int32_t length) {
 QByteArray buffer;
 	buffer. resize (8);
-	buffer [0]	= 0xFF;
+	buffer [0]	= -1;
 	buffer [1] 	= 0x00;
-	buffer [2]	= 0xFF;
+	buffer [2]	= -1;
 	buffer [3]	= 0x00; 
 	buffer [4]	= (length & 0xFF) >> 8;
 	buffer [5]	= length & 0xFF;
@@ -150,14 +150,14 @@ int32_t	tdc_dataHandler::handleFrame_type_1 (uint8_t *data,
 	                                     int32_t length) {
 QByteArray buffer;
 	buffer. resize (8);
-	buffer [0]	= 0xFF;
+	buffer [0]	= -1;
 	buffer [1] 	= 0x00;
-	buffer [2]	= 0xFF;
+	buffer [2]	= -1;
 	buffer [3]	= 0x00; 
 	buffer [4]	= (length & 0xFF) >> 8;
 	buffer [5]	= length & 0xFF;
 	buffer [6]	= 0x00;              
-	buffer [7]	= 0xFF;
+	buffer [7]	= -1;
 
 	for (uint16_t i = 0; i < length; i ++)
 	   buffer. push_back (getBits (data, offset + i * 8, 8));

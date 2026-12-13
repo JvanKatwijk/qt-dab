@@ -67,6 +67,7 @@ QString fileName;
 	return fileName;
 }
 
+static
 void	setTranslator (QTranslator *theTranslator, QString Language) {
 //	German is special (as always)
 	if ((Language == "de_AT") || (Language ==  "de_CH"))

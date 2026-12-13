@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include	<QSettings>
 #include	<QString>
 #include	<QLabel>
 #include	<QTextEdit>
@@ -35,18 +36,20 @@ class	RadioInterface;
 class	ewsWindow:public superFrame {
 Q_OBJECT
 public:
-	ewsWindow	(RadioInterface *);
+	ewsWindow	(RadioInterface *, QSettings *);
 	~ewsWindow	();
 void	update		(const QString &, int, Complex);
 private:
 
-	QLabel	*titleLabel;
-	QLabel	*m1_Label;
-	QLabel	*m2_Label;
-	QLabel	*m3_Label;
-	QLabel	*m4_Label;
-	QLabel	*m5_Label;
-	QLabel	*m6_Label;
+	RadioInterface	*mr;
+	QSettings	*dabSettings;
+	QLabel		*titleLabel;
+	QLabel		*m1_Label;
+	QLabel		*m2_Label;
+	QLabel		*m3_Label;
+	QLabel		*m4_Label;
+	QLabel		*m5_Label;
+	QLabel		*m6_Label;
 	QVBoxLayout	*theLayout;
 	QFrame		*frame_1;
 };

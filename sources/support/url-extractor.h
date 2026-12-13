@@ -30,12 +30,12 @@
 #include <QUrl>
 #include <QDebug>
 
+static
 QString	extractFirstUrl (const QString &text) {
-
-static const QRegularExpression regex (
-	R"(\b(?:https?://|www\.)[^\s<>"{}|\\^`\[\]]+)",
-	QRegularExpression::CaseInsensitiveOption
-);
+	static const QRegularExpression regex (
+	   R"(\b(?:https?://|www\.)[^\s<>"{}|\\^`\[\]]+)",
+	   QRegularExpression::CaseInsensitiveOption
+	);
 
 	QRegularExpressionMatchIterator i = regex.globalMatch (text);
 	while (i. hasNext ()) {

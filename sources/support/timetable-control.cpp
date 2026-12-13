@@ -28,20 +28,8 @@
 #include	"settingNames.h"
 #include	"settings-handler.h"
 
-static
-QString	checkDir (const QString &s) {
-QString	dir = s;
-
-	if (!dir. endsWith (QChar ('/')))
-	   dir += QChar ('/');
-
-	if (QDir (dir). exists())
-	   return dir;
-	QDir (). mkpath (dir);
-	return dir;
-}
-
-	timeTableControl::timeTableControl (QString &ensemble, 
+	timeTableControl::timeTableControl (const QString &path,
+	                                    QString &ensemble, 
 	                                    uint32_t EId,
 	                                    std::vector<basicService> &services,
 	                                    QDate today,
@@ -54,6 +42,7 @@ findfileNames theFilenameFinder (dabSettings);
 	this	-> today	= today;
 	this	-> dabSettings	= dabSettings;
 
+	this	-> path_for_epg			= path;
 	this	-> serviceHandler		= nullptr;
 	contentWidget   = new QTableWidget	(0, 2);
 	contentWidget   -> setColumnWidth	(0, 150);
@@ -66,14 +55,9 @@ findfileNames theFilenameFinder (dabSettings);
 	connect (contentWidget, &QTableWidget::cellClicked,
 	         this, &timeTableControl::selectService);
 
-	QString tempPath        = theFilenameFinder. basicPath ();     
-        path_for_files          =
-                              value_s (dabSettings, DAB_GENERAL,
-                                                S_FILE_PATH, tempPath);
-	path_for_files               = checkDir (path_for_files);
+	path_for_files		= findfileNames::checkDir (path);
 	if (path_for_files. isEmpty ())
 	   return;
-	path_for_files += "EpgData/";
 	path_for_files +=
                       QString::number (EId, 16). toUpper () + "/";
         path_for_files = QDir::toNativeSeparators (path_for_files); 
@@ -153,7 +137,7 @@ void	timeTableControl::selectService (int row, int column) {
 	serviceHandler	= nullptr;
 	for (auto &e :otherTable) {
 	   if ((e. SId == SId) && e. hasTable) {
-	      serviceHandler	= new timeTableHandler (path_for_files,
+	      serviceHandler	= new timeTableHandler (path_for_epg,
 	                                                   dabSettings);
 	      connect (serviceHandler, &superFrame::frameClosed,
 	               this, &timeTableControl::cleanup_serviceHandler);

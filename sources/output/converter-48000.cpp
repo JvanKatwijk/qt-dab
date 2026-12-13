@@ -75,7 +75,7 @@ int	teller = 0;
 	                std::complex<float> (3 * real (inV [i]) / 32767.0,
 	                                     3 * imag (inV [i]) / 32767.0);
 	   std::vector<std::complex<float>> V = upFilter_16_48. process (X);
-	   for (int j = 0; j < V. size (); j ++) {
+	   for (uint16_t j = 0; j < V. size (); j ++) {
 	      out [teller ++] = real (V [j]);
 	      out [teller ++] = imag (V [j]);
 	   }
@@ -97,7 +97,7 @@ int teller	= 0;
 	                                   2 * imag (inV [i]) / 32767.0);
 
 	   std::vector<std::complex<float>> V = upFilter_24_48. process (X);
-	   for (int j = 0; j < V. size (); j ++) {
+	   for (uint16_t j = 0; j < V. size (); j ++) {
 	      out [teller ++] = real (V [j]);
 	      out [teller ++] = imag (V [j]);
 	   }
@@ -118,7 +118,7 @@ int teller	= 0;
 	              std::complex<float> (real (V [i]) / 32768.0,
                                            imag (V [i]) / 32768.0);
 	   std::vector<std::complex<float>> V = upFilter_32_96. process (X);
-	   for (int i = 0; i < V. size (); i ++)
+	   for (uint16_t i = 0; i < V. size (); i ++)
 	      buffer_32_96. push_back (V [i]);
 	   if (buffer_32_96. size () >= 6) {	// should be 0 .. 6
 	      out [teller ++] = real (buffer_32_96 [0]);

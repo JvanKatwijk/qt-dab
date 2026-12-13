@@ -105,8 +105,8 @@ DABFLOAT length	= jan_abs (V);
 	                                    conjVector	(get_T_u ()),
 	                                    fft_buffer	(get_T_u ()),
 	                                    sigmaSQ_Vector (get_T_u ()),
-	                                    meanNullSymbVector (get_T_u ()),
 	                                    meanLevelVector (get_T_u ()),
+	                                    meanNullSymbVector (get_T_u ()),
 	                                    meanPowerVector (get_T_u ()) {
 	(void)bitDepth;
 	this	-> carrierBuffer	= carrierBuffer;

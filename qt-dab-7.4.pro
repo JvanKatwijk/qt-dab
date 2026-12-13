@@ -21,7 +21,7 @@ QMAKE_LFLAGS	+=  -O3 -ffast-math -g
 
 DEFINES         += VERSION=\\\"7.4.1.0\\\"
 unix {
-#QMAKE_CXXFLAGS += -pedantic -Wextra -Wcast-align  -Winit-self -Wlogical-op -Wmissing-declarations  -Woverloaded-virtual -Wredundant-decls   -Wstrict-null-sentinel  -Wundef -Werror -Wno-unused
+QMAKE_CXXFLAGS += -pedantic -Wextra -Wcast-align  -Winit-self -Wlogical-op -Wmissing-declarations  -Woverloaded-virtual -Wredundant-decls   -Wstrict-null-sentinel  -Wundef -Werror -Wno-unused
 QMAKE_CXXFLAGS	+= -Wvla
 #QMAKE_CXXFLAGS	+=  -ffast-math -flto -fsingle-precision-constant
 #QMAKE_CFLAGS	+=  -ffast-math -flto
@@ -489,7 +489,7 @@ CONFIG		+= airspy
 CONFIG		+= hackrf
 CONFIG		+= lime
 CONFIG		+= soapy
-CONFIG		+= pluto-rxtx	# incomplete and experimental
+#CONFIG		+= pluto-rxtx	# incomplete and experimental
 CONFIG		+= pluto
 CONFIG		+= spyServer-16
 CONFIG		+= spyServer-8

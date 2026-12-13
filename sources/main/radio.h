@@ -99,7 +99,7 @@ class	audioDisplay;
 class	dabStreamer;
 #endif
 
-class techWindow;
+class	techWindow;
 class	configHandler;
 
 #define DECODER_1    0100
@@ -141,7 +141,6 @@ public:
 	FILE		*frameDumper;
 	bool		runsBackground;
 	udpBroadcaster	*dataServer;
-//	tcpServer	*dataServer;
 	std::vector<uint32_t>	fmFrequencies;
 	dabService () {
 	   channel	= "";
@@ -153,10 +152,11 @@ public:
 	   fd		= nullptr;
 	   ASCTy	= 0;
 	   frameDumper	= nullptr;
-	   runsBackground	= false;
+	   runsBackground = false;
 	   dataServer	= nullptr;
 	}
-	~dabService	() {}
+	~dabService	() {
+	}
 };
 
 struct	theTime {
@@ -212,7 +212,6 @@ public:
 	bool		announcing;
 	std::vector<dabService> runningTasks;
 	std::vector<mmDescriptor>servicePictures;
-
 //
 //	info on ews
 	bool		ewsOn;
@@ -313,6 +312,7 @@ private:
 	dabStreamer			*theDabStreamer;
 #endif
 	audioPlayer			*theAudioPlayer;
+	timeTableHandler	* timeTable;
 //
 	int			fetchApproach		();
 	void			connectGUI		();
@@ -330,7 +330,6 @@ private:
 	                                                      int, int);
 	QString			convertTime		(struct theTime &);
 
-//
 	bool			autoStart_http		();
 	bool			start_etiHandler	(const QString &);
 	void			stop_etiHandler		();
@@ -354,7 +353,6 @@ private:
 	void			scheduleSelect		(const QString &s);
 
 
-	QString			checkDir		(const QString &);
 	void			saveMOTObject		(QByteArray &,
 	                                                 int,
 	                                                 QString &);
@@ -723,6 +721,8 @@ private slots:
 	void			muteButton_timeOut	();
 	void			waitingToDelete		();
 	void			show_pauzeSlide		();
+
+	void			set_localTable		();
 
 //
 //	color handlers

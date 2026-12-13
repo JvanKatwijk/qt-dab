@@ -14,7 +14,6 @@ Sources can be compiled for e.g. Raspberry and Mac.
 ![7.3](/res/read_me/qt-dab-front-picture-1.png?raw=true)
 ![7.3](/res/read_me/qt-dab-front-picture-2.png?raw=true)
 
-
 Table of Contents
 =================================================================
 * [What is new in Qt-DAB-7.4.1.0](#What-is-new-in-Qt-DAB-7.4.1.0)
@@ -25,6 +24,7 @@ Table of Contents
 * [Scan control](#scan-cntrol)
 * [Displaying TII data](#displaying-tii-data)
 * [Journaline data](#journaline-data)
+* [emergency warning system](#emergency-warning-system)
 * [Installation on Windows](#installation-on-Windows)
 * [Installation on Linux](#installation-on-Linux)
 * [Software for device support](#softare-for-device-support)
@@ -36,72 +36,23 @@ What is new in Qt-DAB-7.4.1.0
 ======================================================================
 In Qt-DAB-7.4.1.0
  * some internal changes were makem mainly related to PAD handling. PAD handling was revisited and is now able to process MSCdatagroups for journaline and start journaline if detected in the PAD sata.
- * sometimes a www address appears in the dynamic label. Clicking - left hand mouse button - on the dynamic label instructs Qt-DAB to search for www addresses and - if found one - start the systems browser to open the page the address is referring to.
- * a recent extension to DAB is the so-called **emergency warning system**. Qt-DAB contains a rudementary implementation of handling such a warning. If will signal the user and switch autoamtically to the service coupled to the wwarning.
+ * sometimes a **www address** appears in the dynamic label. Clicking - left hand mouse button - on the dynamic label instructs Qt-DAB to search for www addresses and - if found one - start the systems browser to open the page the address is referring to.
+ * a recent extension to DAB is the so-called **emergency warning system**. Qt-DAB contains a rudementary implementation of handling such a warning. If will signal the user and switch autoamtically to the service coupled to the warning. The GUI shows when a transmission has the potential of emitting an ews.
+ * a second minor change in the GUI is that the **EPG** label is replaced
+by a small **spi** indicator in the top line. Of course the functionality
+remains unchanged, the indicator will show only when an EPG processor is running, and clicking on the indicator controls the visibility of the time table.
+ * a third change in the GUi is a small **epg** indicator, taking the original
+location of the afore mentioned **epg** label. That indicator shows when
+a time table for the current day and the currently selected service is
+available. Clicking on the indicator shows the time table.
 
-In Qt-DAB-7.4.0.0 a major change was made wrt to eti handling. While generating eti files was increaded for quite some time, reading eti files was delegated to the eti backend in the eti-stuff repository or by using other programs.
-In Qt-DAB-7.4.0.0 reading and processing eti files is implemented,
+As mentioned earlier, wrt DAB the Netherlands is more or less a third world country. No SPI/RPG, no journaline, no ews, so for parts of the implementation I am dependent on recordings.
+Since **eti** recordings are much, much smaller than **raw** recordings,
+and since Qt-DAB provides since very early versions generating such eti 
+files. the reader for eti files (from one of my older projects) was
+incorporated in Qt-DAB.  Qt-DAB-7.4.x.x  therefore supports both writing eti
+files and reading them back for processing.
 The file selector (in the device list) now contains and entry for "eti" files.
-Since integration of the eti backend code as "etiProcessor" resulted in
-significant modifications to the code, the version number was changed.
-
-In Qt-DAB-7.3.2.0 a minor change to the GUI was introduced. Minor, but enough to cause the release numbering change in the third field. The changes themselves:
- * a new type of **demodulator** was applied that turns out to be (slightly) more sensitive than the others. Selecting the **decoder a** causes that demodulator to be active. Its drawback is that it it is computationally more intensive.
- * an addition was made to the **correlators** (responsible for the time synchronization), leading to changing a simple checkbox to a combobox on the configuration and control window.
-
-In Qt-DAB-7.3.1.3 there are three (minor) differences compared to the previous version:
- * the setLatitude and setLongitude functions incorrectly forced the values to be int, rather than float: fixed
- * the SNR viewer showed a periodic dip in the SNR. Applying some more filtering does the trick;
- * the device list now has an entry labeled **stop device**. Touching it halts - as the name strongly suggests - and disconnets the device (added on user's request);
-
-In Qt-DAB-7.3.1.1 two errors were corrected, one of them was sufficiently
-serious to create an updated version:
- - (serious error) reading and writing ".sdr" dump files causes problems and crashes
- - (annoying error) setting the longtitude of the local position did save the value correctly for the next program invocation, but in the current run the latitude value was set to the specified longitude value.
-
-Qt-DAB-7.3.1 (and therefore 7.3.1.1) and 7.3.0 ony differ in some details:
- - the adalm pluto device now runs fine under Fedora;
- - a couple of uninitialized (pointer and counter)variables gave sometimes nasty results, i.e. they could cause a crash in Qt-DAB;
- - color settings of the audio attributes was harmonized;
- - the biasT setting in some devices was not maintained between program invocations, and now it is;
- - the font, font size and font color settings of the service list on the main window is now maintained between program invocations.
- - a selector is added for controlling a filter to balance the I and Q components of the incoming signal.
- - sorting the services list when adding a service contained a small error.
- - (automatically and manually) removing superfluous services from the services list is now supported.
- - a polyphase upconverter is now used to upsample audio rates to 48000 if needed
- - the CMakeLists.txt file is brought up to date
-
-------------------------------------------------------------------------------
------------------------------------------------------------------------------
-
- - Based on user's request in Qt-DAB-7.3.0 the main window is - within limits - resizable.
-
- - In Qt-DAB-7.3.0 the "technical window" is incorporated in a frame in the main window, with the option to "hide" it. Similarly, the spectrum scope has a "carriers" window that is part of the window with as option to make it (in)visible.
-
- - in Qt-DAB-7.3.0 the **configuration and control window" was completely redesigned. The **schedule** button is (at last) moved to the main window, the **reset** button on the main window disappeared: it turned out that restarting Qt-DAB with the same of another input device does that job in an excellent way.
-
- - Since Qt-DAB-7.2  the qwt library is  not used anymore for the "scopes". The "compass" on the display for showing transmitters  was a widget in Qwt and is not (yet) reimplemented in Qt-DAB and not visible.
-The feature *clicking with the right hand mouse button* on the scopes remains, i.e. in three clicks you can set  (1) background color, (2) grid color and (3) color of the curve;
-
- - Qt-DAB-7.3.0 is developed using Qt6 but can be compiled without problems using the Qt5 framework using "qmake -qt5" for generating a makefile. The CMakeLists.txt file  for using cmake contains some Qt6 dependencies;
-
-In QtDAB-7.2 and 7.3 some GUI elements were changed:
-
- - The "waterfall" disappeared: the GUI of a running version of Qt-DAB is sufficently limited in size that it can be shown - including the other windows - on my laptop screen.
-
- - added is an option to show the full spectrum of the NULL part of the DAB frame (with options to select the NULL part carrying the TII data) or the mean value or sigmaSE values measured during decoding.
-
- - the **progressbars** on the technical window are replaced by simple indicators telling just whether the processing is OK (green) or not (red);
-
- - the technical window is made an optional part of the main window rather than a separate window.
-
- - the main window contains a button **channel view** that - when touched - shows in a separate window an overview of the channels in the current database.
-
-![7.2](/res/read_me/channelView.png?raw=true)
-
-Clicking on a line in the channeldisplay has the same effect has clicking on the channelselector.
- 
-- the selector for setting the (maximum) mute time is moved from the configuration window. Click with the right hand mouse button on the speaker and a small window is activated where the time can be set.
 
 Windows and scopes
 =========================================================================
@@ -117,8 +68,8 @@ The selector of the list of audio devices was traditionally shown as combobox in
 now it is a separate small window, the visibility of which id controlled by a button on the main window. 
 Some other buttons are just replaced on the main window.
 
-![7.3](/res/read_me/qt-dab-7.3-a.png?raw=true)
-![7.3](/res/read_me/qt-dab-7.3-b.png?raw=true)
+![7.3](/res/read_me/qt-dab-7.4-a.png?raw=true)
+![7.3](/res/read_me/qt-dab-7.4-b.png?raw=true)
 
 The **main window** is visible as long as the program runs. The two pictures show the main window with and without the technical window visible.
 The icon left of the service name (Here **RockStar**) controls the visibility of the frame containing the tech window data.
@@ -657,13 +608,29 @@ per channel, per ensemble or completely.
 Journaline data
 ================================================================
 
-While (again) not in the region where I live, in some countries (Germany) DAB services are sometimes augmented with Journaline data. This data is - at least in the examples I have - transmitted in a subservice as shown in the picture
-Qt-DAB uses the *NewsService Journaline (R) Decoder* software from Fraunhofer IIS Erlangen in a slightly modified form (all rights gratefully acknowledged).
+While (again) not in the region where I live, in some countries (Germany) DAB services are sometimes augmented with Journaline data.
+The journaline data may be transmitted using a separate subservice, as was the case until recently by transmissions from sDR Deutschland (10BC), but also
+in the so-called PAD (programme associated data), as seen now in that ensemble.
+In both cases, if journaline is detected, a small separate window will show.
 
 ![6.10](/res/read_me/journaline-1.png?raw=true)
 ![6.10](/res/read_me/journaline-2.png?raw=true)
 
 (Categorie names with an asterisks attatched show that new data is available)
+
+Energency Warning System
+===================================================================
+
+A recent extension to DAB is the possibility for issuing an
+**emergency warning**.
+Again, as with other interesting features (e.g. SPI/EPG and journaline) the
+feature is not seen on Dutch DAB transmissions, so I had to rely on a few
+transmissions for a preliminary implementation.
+
+The warning is coupled to a service in the ensemble. Regardless which service
+is selected, Qt-DAB will switch to the **designated** service - it is assumed that that service provides audio giving information on the emenrgecy - and show a small separate window telling that there is an emergency.
+
+![7.4](/res/read_me/ews.png?raw=true)
 
 Installation on Windows
 =================================================================

@@ -48,7 +48,9 @@ public:
 	                                       	 const QString &channelName);
 	QString	find_xmlName			(const QString &,
 	                                         const QString &, bool);
-
+static	QString epgName				(const QString &,
+	                                         QDate &,
+	                                         uint32_t, uint32_t);
 	FILE	*findScanDump_fileName		();
 	FILE	*findSummary_fileName		();
 const	QString	findskipFile_fileName		();
@@ -57,6 +59,7 @@ const	QString	findskipFile_fileName		();
 	QString	find_ficDump_file		(const QString &);
 	QString	find_eti_fileName		(const QString &, const QString &);
 	QString finddxDump_fileName		(const QString &);
+static	QString	checkDir			(const QString &s);
 private:
 	QString	outputDialog			(QString saveDir,
 	                                         const QString &channel,
@@ -65,7 +68,5 @@ private:
 
 void	save_dirName				(const QString key,
 	                                         const QString path);
-private:
-QString	checkDir				(const QString &s);
 };
 

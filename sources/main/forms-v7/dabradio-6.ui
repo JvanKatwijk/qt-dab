@@ -106,6 +106,13 @@
          </widget>
         </item>
         <item>
+         <widget class="clickablelabel" name="spiLabel">
+          <property name="text">
+           <string>TextLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <spacer name="horizontalSpacer_3">
           <property name="orientation">
            <enum>Qt::Orientation::Horizontal</enum>
@@ -153,7 +160,7 @@
          </widget>
         </item>
         <item>
-         <widget class="clickablelabel" name="epgLabel">
+         <widget class="clickablelabel" name="ttLabel">
           <property name="toolTip">
            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;The EPG label is shown only if in the ensemble of the currently selected channel an EPG/SPI service is detected. Clicking on the label controls the visibility of the time table handler.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
           </property>

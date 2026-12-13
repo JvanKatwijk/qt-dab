@@ -151,7 +151,7 @@ bool	riffWriter::init	(const QString &fileName, const int sampleRate,
 //	start of the "data" chunk
 	fwrite (data, 1, 4, filePointer);
 	locationCounter		= (uint32_t)ftell (filePointer);
-	fprintf (stderr, "datacount op %d\n", locationCounter);
+	fprintf (stderr, "datacount op %lu\n", locationCounter);
 
 	nrElements	= 0;
 	isValid		= true;
@@ -170,7 +170,7 @@ void	riffWriter::close	() {
 	if (nrBytes < (uint64_t)0xFFFFFFFF) {
 //	   fwrite (bw64, 1, 4, filePointer);
 	   fseek (filePointer, locationCounter, SEEK_SET);
-	   fprintf (stderr, "locationCunter = %d (%d)\n",
+	   fprintf (stderr, "locationCunter = %lu (%lu)\n",
 	                               locationCounter, nrBytes);
 	   uint32_t shortBytes = (uint32_t)nrBytes;
 	   fwrite (&shortBytes, 1, 4, filePointer);

@@ -175,14 +175,12 @@ uint32_t etiProcessor::julianDate	() {
 void	etiProcessor::run		() {
 uint8_t buffer [FRAME_SIZE];
 fibElement fe;
-//int16_t data_offset;
-int16_t data_length     = -1;
-//int64_t	startTime;
+//int16_t data_length     = -1;
 int	counter		= 0;
 	running. store (true);
 //	OK, ready to read a frame
-//	However, we need some kind of clock. We know that we have 
-//	for 24 msec audio in each frame
+//	The assumption is here that the eti file reader reads
+//	segments of 24 msec
 	while (running. load ()) {
 	   while (running. load () &&
 	           (theDevice -> Samples () < FRAME_SIZE))
@@ -217,6 +215,7 @@ int	counter		= 0;
 //	Characteristic parameters of running services are on
 //	a "runStack"
 //	While checking we do not want to be interfered
+	   locker. lock ();
 	   for (auto &s : runStack) {
 	      int data_offset = 0;
 	       for (int i = 0; i < NST; i++) {
@@ -226,13 +225,12 @@ int	counter		= 0;
                  int16_t TPL    = (buffer [8 + 4 * i + 2] & 0xfc) >> 2;
                  int16_t STL    = ((buffer [8 + 4 * i + 2] & 0x03) << 8) |
                                                       buffer [8 + 4 *i+3];
+	         (void)SAD; (void)TPL;
                  if (s. subChId == SCID) {
-                    data_length = STL * 8;
 //	            fprintf (stderr,
 //	               "Extracting channel: SCID=%d, SAD=%d, TPL=%d, STL=%d\n",
 //	                                         SCID,SAD,TPL,STL);
 	            int index = 12 + 4 * NST + FICF * 96 + data_offset;
-	            locker. lock ();
 	            if (s. p_a != nullptr) {
 	               std::vector<uint8_t> dataVector (24 * s. bitRate);
 	               for (int i = 0; i < 24 * s. bitRate / 8; i ++) {
@@ -241,13 +239,15 @@ int	counter		= 0;
                                 (buffer [index + i] >> (7 - j)) & 01;
 	                  }
 	               }
+//	note that addtoframe merely puts something into a buffer
+//	the backends themselves are running as separate tasks
 	               s. p_a -> addtoFrame (dataVector);
 	            }
-	            locker. unlock ();
                  } 
 	         data_offset += STL * 8;
               }
 	   }
+	   locker. unlock ();
 	}
 }
 
@@ -285,21 +285,21 @@ uint8_t	buffer [768];
 }
 //
 //	For starting and stopping
+//	potential attempts to modify the runstack as for locking
 void	etiProcessor::stopService	(uint32_t SId, uint8_t SCIds) {
+	locker. lock ();
 	for (int i = 0; i < (int)(runStack. size ()); i ++) {
            if ((runStack. at (i). SId ==  SId) &&
 	                 (runStack. at (i). SCIds == SCIds)) {
-//	      qInfo () << "halting backend" <<
-//	                  QString::number (SId, 16);
-	      locker. lock ();
 	      if (runStack. at (i). p_a != nullptr)
 	         delete runStack. at (i). p_a;
               runStack. erase (runStack. begin () + i);
-	      locker. unlock ();
 	      activeServices ((int)runStack. size ());
+	      locker. unlock ();
 	      return;
 	   }
 	}
+	locker. unlock ();	// sjould not happen here
 }
 
 bool	etiProcessor::setAudioChannel	(audiodata & ad,
@@ -307,7 +307,7 @@ bool	etiProcessor::setAudioChannel	(audiodata & ad,
                                          FILE *f, int flag) {
 runElement el;
 	for (auto &r : runStack) 
-	   if ((ad. SId == r. SId) && (ad. SCIds == r. SCIds))
+	   if (((uint32_t)ad. SId == r. SId) && (ad. SCIds == r. SCIds))
 	      return false;	// already running
 
 	el. SId		= ad. SId;
@@ -359,7 +359,7 @@ runElement el;
 	el. bitRate	= pd. bitRate;
 	el. p_a		= nullptr;
 	for (auto &r : runStack) 
-	   if ((pd. SId == r. SId) && (pd. SCIds == r. SCIds))
+	   if (((uint32_t)pd. SId == r. SId) && (pd. SCIds == r. SCIds))
 	      return false;	// already running
 
 	   

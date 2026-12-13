@@ -376,7 +376,7 @@ int	riffReader::read4Bytes (std::complex<float> *buffer,
 	                                    uint64_t nrSamples) {
 int16_t *lBuf  = dynVec (int16_t, 2 * nrSamples);
 
-	if (nrSamples > remainingElements) {
+	if ((int)nrSamples > remainingElements) {
 	   nrSamples = remainingElements;
 	}
 
@@ -395,7 +395,7 @@ int	riffReader::read6Bytes (std::complex<float> *buffer,
 int8_t *lBuf  = dynVec (int8_t, 3 * 2 * nrSamples);
 int	next	= 0;
 
-	if (nrSamples > remainingElements) {
+	if ((int)nrSamples > remainingElements) {
 	   nrSamples = remainingElements;
 	   remainingElements	= 0;
 	}

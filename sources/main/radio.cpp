@@ -193,6 +193,7 @@ char	LABEL_STYLE [] = "color:lightgreen";
 	                                      streamOutSelector (this) {
 QString h;
 
+	(void)clockPort;
 	theQSettings			= Si;
 	theFrontendHandler		= nullptr;
 	this	-> fmFrequency		= fmFreq;
@@ -203,6 +204,7 @@ QString h;
 	theContentTable			= nullptr;
 	theScanTable			= nullptr;
 	mapViewer			= nullptr;
+	timeTable			= nullptr;
 	theDXDisplay. hide ();
 	newServices			= nullptr;
 	levelMeter			= nullptr;
@@ -250,7 +252,9 @@ QString h;
 
 //	and init the up and down button, the select for details button and
 //	the button to show the directory with files 
-	ewsLabel	-> setText ("");
+	ewsLabel	-> setStyleSheet ("font-weight: bold; color: black");
+	ewsLabel	-> setText ("ews");
+	ewsLabel	-> setToolTip ("this label shows \"ews\" when the software has detected that the transmission contains data telling that ews (emergency warning system) data can be issues over this channel");
 	QPixmap p;
 //	signal strength icons
 	for (int i = 0; i < 4; i ++) {
@@ -268,11 +272,6 @@ QString h;
 	   folder_shower -> setPixmap (p. scaled (30,
 	                                         30, Qt::KeepAspectRatio));
 	   folder_shower -> setToolTip ("touching this tells the software to start a shell with the Qt-DAB-files directory");
-	}
-	if (p. load (":res/radio-pictures/epgLabel.png", "png")) {
-	   epgLabel	-> setPixmap (p. scaled (30, 30,
-	                                         Qt::KeepAspectRatio));
-	   epgLabel	-> setToolTip ("this icon is visible when the EPG processor is active,  the service will always run in the background");
 	}
 	if (p. load (":res/radio-pictures/deviceSelection.png", "png")) {
 	   deviceSelectorLabel	-> setPixmap (p. scaled (30, 30,
@@ -346,10 +345,13 @@ QString h;
 	connect (&pauzeTimer, &QTimer::timeout,
 	         this, &RadioInterface::show_pauzeSlide);
 
-	QPixmap epgP;
-	connect (epgLabel, &clickablelabel::clicked_left,
-	         this, &RadioInterface::handle_startTimeTable);
-	epgLabel	-> hide ();
+	spiLabel	-> setStyleSheet ("font-weight: bold; color: black");
+	spiLabel	-> setText ("spi");
+	spiLabel	-> setToolTip ("This label shows \"spi\" when the epg/spi service runs. This service - if detected - runs as a background task");
+	ttLabel	-> setStyleSheet ("font-weight: bold; color: black");
+	ttLabel		-> setText ("epg");
+	ttLabel		-> setToolTip ("This label shows \"epg\" when the software has established that for the current day a program guide page exsists. Clicking on the label causes the page to be shown");
+	
 #if QT_VERSION > QT_VERSION_CHECK (6, 0, 0)
 	version		= QString ("Qt-DAB-") + VERSION ;
 #else
@@ -517,23 +519,23 @@ QString h;
 	path_for_files		= value_s (theQSettings, DAB_GENERAL,
 	                                           BASIC_PATH, path_for_files);
 	path_for_files		= QDir::toNativeSeparators (path_for_files);
-	path_for_files		= checkDir (path_for_files);
+	path_for_files		= findfileNames::checkDir (path_for_files);
 
 	path_for_serviceLists	= path_for_files + "/serviceLists/";
 	path_for_serviceLists	= QDir::toNativeSeparators (path_for_serviceLists);
-	path_for_serviceLists	= checkDir (path_for_serviceLists);
+	path_for_serviceLists	= findfileNames::checkDir (path_for_serviceLists);
 
 	path_for_epg		= path_for_files + "EpgData/";
 	path_for_epg		= QDir::toNativeSeparators (path_for_epg);
-	path_for_epg		= checkDir (path_for_epg);
+	path_for_epg		= findfileNames::checkDir (path_for_epg);
 
 	path_for_slides		= path_for_files + "/slides/";
 	path_for_slides		= QDir::toNativeSeparators (path_for_slides);
-	path_for_slides		= checkDir (path_for_slides);
+	path_for_slides		= findfileNames::checkDir (path_for_slides);
 
 	path_for_eti		= path_for_files + "eti/";
 	path_for_eti		= QDir::toNativeSeparators (path_for_eti);
-	path_for_eti		= checkDir (path_for_eti);
+	path_for_eti		= findfileNames::checkDir (path_for_eti);
 //
 //////////////////////////////////////////////////////////////////////////
 //	the serviceviewer
@@ -1108,7 +1110,7 @@ uint8_t docType	= theEpgCompiler. process_epg (epgDocument,
 	QString temp = path_for_epg +
 	                   QString::number (channel. Eid, 16). toUpper () + "/";
 	temp = QDir::toNativeSeparators (temp);
-	checkDir (temp);
+	findfileNames::checkDir (temp);
 	theName  = temp + theName;
 	QFile file (QDir::toNativeSeparators (theName));
 	if (file. open (QIODevice::WriteOnly | QIODevice::Text)) { 
@@ -1179,7 +1181,7 @@ void	RadioInterface::saveMOTtext (QByteArray &result,
 	int lastSlash		= fileName. lastIndexOf ("/"); 
 	path			= fileName. left (lastSlash);
 	fileName		=  QDir::toNativeSeparators (fileName);
-	checkDir (path);
+	findfileNames::checkDir (path);
 	FILE *x = fopen (fileName. toUtf8 (). data (), "w+b");
 	if (x == nullptr) {
 	   QString t = QString ("problem to open file ") + fileName;
@@ -1240,7 +1242,7 @@ const char *type;
 	   int lastSlash	= fileName. lastIndexOf ("/");
 	   QString path		= fileName. left (lastSlash);
 	   fileName		=  QDir::toNativeSeparators (fileName);
-	   checkDir (path);
+	   findfileNames::checkDir (path);
 	   if (std::filesystem::exists (fileName. toLatin1 (). data ())) {
 	      theLogger. log ("file exists ", fileName);
 	   }
@@ -1446,9 +1448,9 @@ float	absPeakRight	= 0;
 }
 
 void	RadioInterface::showPeakLevel (float iPeakLeft, float iPeakRight) {
-	auto peak_avr = [](float iPeak, float & ioPeakAvr) -> void {
-	   ioPeakAvr = (iPeak > ioPeakAvr ? iPeak : ioPeakAvr - 0.5f /*decay*/);
-	};
+//	auto peak_avr = [](float iPeak, float & ioPeakAvr) -> void {
+//	   ioPeakAvr = (iPeak > ioPeakAvr ? iPeak : ioPeakAvr - 0.5f /*decay*/);
+//	};
 
 //	peak_avr (iPeakLeft,  peakLeftDamped);
 //	peak_avr (iPeakRight, peakRightDamped);
@@ -2079,8 +2081,8 @@ void	RadioInterface::connectGUI	() {
 	         this, &RadioInterface::handle_spectrumButton);
 	connect (serviceLabel, &clickablelabel::clicked_left,
 	         this, &RadioInterface::handle_labelColor);
-	connect (serviceLabel, &clickablelabel::clicked_right,
-	         this, &RadioInterface::handle_detailButton);
+//	connect (serviceLabel, &clickablelabel::clicked_right,
+//	         this, &RadioInterface::handle_detailButton);
 //
 	connect (httpButton, &QPushButton::clicked,
 	         this, &RadioInterface::handle_httpButton);
@@ -2423,6 +2425,13 @@ void	RadioInterface::stopService	(dabService &s) {
 	setSoundLabel (false);
 	channel. audioActive	= false;
 
+	if (timeTable != nullptr) {
+	   delete timeTable;
+	   timeTable = nullptr;
+	}
+	disconnect (ttLabel, &clickablelabel::clicked_left,
+                    this, &RadioInterface::set_localTable);
+
 	theLogger. log ("stopping service ",
 	                        s. serviceName + "=" +
 	                              QString::number (s. SId, 16) + ":" +
@@ -2472,7 +2481,10 @@ void	RadioInterface::start_epgService (packetdata &pd) {
 	                           QString::number (s. SId, 16) + ":" +
 	                           QString::number (s. SCIds));
 	channel. runningTasks. push_back (s);
-	epgLabel	-> show ();
+	spiLabel	-> setStyleSheet ("font-weight: bold; color:magenta");
+	connect (spiLabel, &clickablelabel::clicked_left,
+	         this, &RadioInterface::handle_startTimeTable);
+	spiLabel	-> setText ("spi");
 }
 //
 void	RadioInterface::startService (const QString &serviceName) {
@@ -2523,6 +2535,17 @@ void	RadioInterface::startAudioservice (audiodata &ad) {
 	s. fd		= nullptr;
 	s. runsBackground	= false;
 	channel. runningTasks. push_back (s);
+
+	QString ss	=
+	     findfileNames::epgName (path_for_epg,
+	                             channel. theDate, channel. Eid, s. SId);
+	fprintf (stderr, "gevonden %s\n", ss. toLatin1 (). data ());
+	if (fs::exists (ss. toUtf8 (). data ())) {
+	   ttLabel	-> setStyleSheet ("font-weight: bold; color: magenta");
+	   connect (ttLabel, &clickablelabel::clicked_left,
+	            this, &RadioInterface::set_localTable);
+	}
+
 	theProcessMonitor. addProcess (s. serviceName, s. SId,
 	                               s. SCIds, s.subChId, false);
 	if (!theDeviceHandler -> isFileInput ())
@@ -2725,12 +2748,24 @@ int	tunedFrequency	=
 //	apart from stopping the reader, a lot of administration
 //	is to be done.
 void	RadioInterface::stopChannel	() {
-	epgLabel	-> hide ();
+	ttLabel		-> setStyleSheet ("font-weight: bold; color:black");
+	disconnect (ttLabel, &clickablelabel::clicked_left,
+                    this, &RadioInterface::set_localTable);
+	ewsLabel	-> setStyleSheet ("font-weight: bold; color:black");
+	spiLabel	-> setStyleSheet ("font-weight: bold; color:black");
+	disconnect (spiLabel, &clickablelabel::clicked_left,
+	            this, &RadioInterface::handle_startTimeTable);
+
 	presetTimer. stop 	();		// if running
 	channelTimer. stop	();		// if running
 	if (theControl != nullptr)
 	   delete theControl;
 	theControl = nullptr;
+
+	if (timeTable != nullptr) {
+	   delete timeTable;
+	   timeTable = nullptr;
+	}
 
 	if (theDeviceHandler != nullptr) {
 	   theDeviceHandler	-> stopReader	();
@@ -2740,6 +2775,8 @@ void	RadioInterface::stopChannel	() {
 	channel. ewsOn	= false;
 	ewsLabel	-> setStyleSheet ("font-weight: bold; color:black");
 	ewsLabel	-> setText ("ews");
+	spiLabel	-> setStyleSheet ("font-weight: bold; color:black");
+	spiLabel	-> setText ("spi");
 	newServices		-> clear_ensembleId ();
 	theProcessMonitor. clearTable ();
 	stopSourceDumping	();
@@ -4445,7 +4482,7 @@ void	RadioInterface::show_changeLabel (const QStringList notInOld,
 
 void	RadioInterface::handle_folderButton	() {
 QString Qt_files	= theFilenameFinder. basicPath ();
-	Qt_files	= checkDir (Qt_files);
+	Qt_files	= findfileNames::checkDir (Qt_files);
 //
 //	we never know whether or not all spaces are removed
 	QDesktopServices::openUrl (QUrl (Qt_files, QUrl::TolerantMode));
@@ -4453,23 +4490,17 @@ QString Qt_files	= theFilenameFinder. basicPath ();
 
 void	RadioInterface::addtoLogFile (const transmitter &theTransmitter) {
 FILE	*theFile = nullptr;
-bool exists	= false;
 
 	if ((theTransmitter. mainId == 0) ||
 	                        (theTransmitter. mainId == 255))
 	   return;
 
 	QString fileName = path_for_files + "tii-files.csv";
-	theFile = fopen (fileName. toLatin1 (). data (), "r");
-	if (theFile != nullptr) {
-	   exists = true;
-	   fclose (theFile);
-	}
 	theFile	= fopen (fileName. toLatin1 (). data (), "a");
 	if (theFile == nullptr) 
 	   return;
 
-	if (!exists) 
+	if (ftell (theFile) < 10)
 	   fprintf (theFile, "date; channel; ensemble; transmitter; coords; mainId; subId;distance (km);azimuth;Power;altitude;height;direction\n\n");
 
 	QDateTime theTime;
@@ -4648,19 +4679,25 @@ QString RadioInterface::findPicture (uint32_t SId, const QString &url) {
 QString	RadioInterface::findPictureInCache (uint32_t SId, uint32_t Eid) {
 QString cache	= path_for_epg +
 	          QString::number (channel. Eid, 16). toUpper () + "/";
+	(void)Eid;
 QRegularExpression regex ("\\d\\d\\dx\\d\\d\\d");
 	cache		= QDir::toNativeSeparators (cache);
+	QString	filter_1 = QString::number (SId, 16) + QString ("*") + "png";
+	QString	filter_2 = QString::number (SId, 16) + QString ("*") + "PNG";
+	QStringList filters;
+	filters << filter_1 << filter_2;
 	QDir theDir (cache);
+	theDir. setNameFilters (filters);
 	QString filter	= QString::number (SId, 16);
-	QStringList files = theDir. entryList ();
-	QStringList res;
-	for (auto &s : files) {
-	   if (s. endsWith (".png", Qt::CaseInsensitive) &&
-                            s. startsWith (filter, Qt::CaseInsensitive)) {
-	      fprintf (stderr, "adding %s\n", s. toLatin1 (). data ());
-	      res << s;
-	   }
-	}
+	QStringList res = theDir. entryList ();
+//	QStringList res;
+//	for (auto &s : files) {
+//	   if (s. endsWith (".png", Qt::CaseInsensitive) &&
+//                            s. startsWith (filter, Qt::CaseInsensitive)) {
+//	      fprintf (stderr, "adding %s\n", s. toLatin1 (). data ());
+//	      res << s;
+//	   }
+//	}
 	if (res. size () == 0) {
 	   fprintf (stderr, "No files for %s\n", filter. toLatin1 (). data ());
 	   return "";
@@ -4673,11 +4710,13 @@ QRegularExpression regex ("\\d\\d\\dx\\d\\d\\d");
 	   QStringList xx = splitter (ss, "x");
 	   if (xx. size () < 2)
 	      continue;
+//
+//	check that we have real numbers
 	   bool ok;
-	   int x = xx [0]. toInt (&ok);
+	   (void) xx [0]. toInt (&ok);
 	   if (!ok)
 	      continue;
-	   int y = xx [1]. toInt (&ok);
+	   (void) xx [1]. toInt (&ok);
 	   if (!ok)
 	      continue;
 	   return cache + res [i];
@@ -4905,7 +4944,8 @@ void	RadioInterface::handle_startTimeTable	() {
 	std::vector<basicService> theServices = 
 	             theFrontendHandler	-> getServices ();
 	fprintf (stderr, "New timetable\n");
-	theControl = new timeTableControl (channel. ensembleName,
+	theControl = new timeTableControl (path_for_epg,
+	                                   channel. ensembleName,
 	                                   channel. Eid,
 	                                   theServices,
 	                                   channel. theDate,
@@ -4960,18 +5000,6 @@ void	RadioInterface::process_updateCheck (bool res) {
 }
 
 //////////////////////////////////////////////////////////////////////////
-//	support functions
-QString	RadioInterface::checkDir (const QString &s) {
-QString	dir = s;
-
-	if (!dir. endsWith (QChar ('/')))
-	   dir += QChar ('/');
-
-	if (QDir (dir). exists())
-	   return dir;
-	QDir (). mkpath (dir);
-	return dir;
-}
 
 void	RadioInterface::reduceButtons	(bool flag) {
 	(void)flag;
@@ -5068,7 +5096,7 @@ static int prevStage	= -1;
 	   return;
 
 	if (phase == END) {
-	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:blue");
+	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:magenta");
 	   ewsLabel	-> setText ("ews");
 	   ewsWindow_p. reset ();
 	   channel. ewsOn = false;
@@ -5082,6 +5110,7 @@ static int prevStage	= -1;
 
 	if (stage == 2) 	// repeat
 	   return;
+
 //	Fetch the service handling the info
 	uint32_t SId; uint8_t SCIds;
 	theFrontendHandler	-> from_subCh_toId (subChId, SId, SCIds);
@@ -5096,7 +5125,7 @@ static int prevStage	= -1;
 	ewsLabel	-> setStyleSheet ("font-weight: bold; color:red");
 	ewsLabel	-> setText ("ews");
 	Complex loc	= computeLoc (locString);
-	ewsWindow_p. reset (new ewsWindow (this));
+	ewsWindow_p. reset (new ewsWindow (this, theQSettings));
 	ewsWindow_p	-> update (serviceName, stage, loc);
 }
 
@@ -5120,7 +5149,7 @@ float fraction (float x) {
 //	Simple function for testing the decoder, the function
 //	encodes the coordinates that are passed and generates a
 //	string that can be used as input to the decoder.
-
+static
 QString test (float latitude, float longitude) {
 	latitude	= 90 - latitude;
 	if (longitude < 0)
@@ -5205,5 +5234,19 @@ QStringList a = splitter (locString, ":");
 	longitude		= longitude > 180 ?
 	                                longitude - 360 : longitude;
         return std::complex<float> (latitude, longitude);
+}
+
+void	RadioInterface::set_localTable	() {
+	if (timeTable == nullptr) {
+	   timeTable    = new timeTableHandler (path_for_epg, theQSettings);
+           timeTable    -> setUp (channel. theDate, channel. Eid,
+	                          channel. currentService. SId, 
+	                          channel. currentService. serviceName);
+        }
+	else {
+	   timeTable	-> hide ();
+	   delete timeTable;
+	   timeTable = nullptr;
+	}
 }
 

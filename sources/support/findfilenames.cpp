@@ -289,3 +289,17 @@ QString dir = s;
         return dir;
 }
 
+
+QString	findfileNames::epgName (const QString &path_for_epg,
+	                        QDate& theDate,
+                                        uint32_t Eid, uint32_t Sid) {
+	QString epgPath = path_for_epg +
+                          QString::number (Eid, 16). toUpper () + "/";
+        char temp [40];
+        const char * formatString;
+        formatString = "%4d%02d%02d_%4X_SI.xml";
+        sprintf (temp, formatString,
+                         theDate. year (), theDate. month (),
+                         theDate. day (), Sid);
+        return epgPath + QString (temp);
+}
