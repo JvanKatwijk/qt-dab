@@ -2539,7 +2539,6 @@ void	RadioInterface::startAudioservice (audiodata &ad) {
 	QString ss	=
 	     findfileNames::epgName (path_for_epg,
 	                             channel. theDate, channel. Eid, s. SId);
-	fprintf (stderr, "gevonden %s\n", ss. toLatin1 (). data ());
 	if (fs::exists (ss. toUtf8 (). data ())) {
 	   ttLabel	-> setStyleSheet ("font-weight: bold; color: magenta");
 	   connect (ttLabel, &clickablelabel::clicked_left,
@@ -4206,14 +4205,15 @@ void	RadioInterface::show_tiiData	(QVector<tiiData> r, int ind) {
 	if (!running. load ())	// shouldn't be
 	   return;
 
+	if (channel. Eid == 0)
+	   return;
+
 	if ((localPos. latitude == 0) || (localPos. longitude == 0)) 
 	   return;
 
 	if (!theTIIProcessor. has_tiiFile ())	// should not happen
 	   return;
 
-	if (channel. Eid == 0)
-	   return;
 
 //	The data in the vector is sorted on signal strength
 //	first step
@@ -5105,6 +5105,11 @@ static int prevStage	= -1;
 
 	if ((phase == SUSTAIN) && (stage = prevStage))
 	   return;
+
+	if (!channel. ewsOn) {
+	   ewsLabel	-> setStyleSheet ("font-weight: bold; color:red");
+	   ewsLabel	-> setText ("ews");
+	}
 
 	prevStage = stage;
 

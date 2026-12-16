@@ -48,24 +48,25 @@ std::vector<QString> labelString;
 	size_t length = results. size ();
 	if (length == 0) 
 	   throw device_exception ("No devices found\n");
+	for (const auto &dev : results) {
+	   auto driver = dev.find ("driver");
+	   if (driver == dev.end() || driver->second == "audio")
+	      continue;
 
-	for (size_t i = 0; i < length; i++) {
-	   for (const auto &it : results [i]) {
-	      if (it. first ==  std::string ("driver")) {
-	         QString second = QString::fromStdString (it. second);
-	         if (second != "audio") {
-	            if (it. first ==  std::string ("serial"))
-	               serialString.
-	                   push_back (QString::fromStdString (it. second));
-	            if (it. first == std::string ("label"))
-	               labelString.
-	                   push_back (QString::fromStdString (it. second));
-	         }
-	      }
-	   }
+	   deviceString.push_back (QString::fromStdString (driver->second));
+
+	   auto serial = dev.find ("serial");
+	   serialString. push_back (serial == dev.end () ?
+	                       QString () :
+	                       QString::fromStdString (serial -> second));
+	   auto label = dev.find ("label");
+	   labelString. push_back (label == dev. end () ?
+	                           deviceString. back () :
+	                           QString::fromStdString (label -> second));
 	}
 
-	int deviceIndex = 0;
+
+	int deviceIndex	= 0;
 	if (labelString. size () > 1) {
 	   selector deviceSelector (labelString [0]);
 	   for (auto &s : labelString) 
@@ -121,6 +122,11 @@ std::stringstream ss;
 	if (m_device == nullptr)
 	   throw device_exception ("Could not find soapy support\n");
 
+	if  (driver == "SignalHoundBB60") {
+	   m_stream = m_device -> setupStream (SOAPY_SDR_RX, "CF32", {0});
+	   if (m_stream == nullptr)
+	      throw device_exception ("BB60C stream failed");
+	}
 	deviceNameLabel -> setText (QString::fromStdString (m_device -> getHardwareKey ()));
 
 	if (m_device -> hasGainMode (SOAPY_SDR_RX, 0)) {
@@ -237,6 +243,8 @@ std::stringstream ss;
 	SoapySDR::RangeList rangelist =
 	            m_device -> getSampleRateRange (SOAPY_SDR_RX, 0);
 	selectedRate = findDesiredSamplerate (rangelist);
+	if (driver == "SignalHoundBB60")
+	   selectedRate = 2500000;
 	if ((driver == "uhd") || (driver == "UHD"))
 	   selectedRate = SAMPLERATE;
 
@@ -255,6 +263,9 @@ std::stringstream ss;
 	if (!bandwidthList. empty ())
 	   selectedWidth = findDesiredBandwidth (bandwidthList);
 
+	if (driver == "SignalHoundBB60")
+	   selectedWidth = 2000000;
+
 	if (selectedWidth > 0) {
     	   bandwidthLabel -> setText (QString::number (selectedWidth));
 	   m_device  -> setBandwidth (SOAPY_SDR_RX, 0, selectedWidth);
@@ -269,7 +280,8 @@ std::stringstream ss;
 	         m_device -> getNativeStreamFormat (SOAPY_SDR_RX, 0, dd);
 
 	std::vector<size_t> xxx;
-	m_stream = m_device -> setupStream (SOAPY_SDR_RX, "CF32",
+	if (m_stream == nullptr)
+	   m_stream = m_device -> setupStream (SOAPY_SDR_RX, "CF32",
 	                                       xxx, SoapySDR::Kwargs ());
 	if (m_stream == nullptr)
 	   throw  device_exception ("cannot open stream");

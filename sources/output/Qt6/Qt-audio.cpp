@@ -110,7 +110,7 @@ void	Qt_Audio::restart	() {
 //	select the device
 	currentDevice = outputDevices. at (newDeviceIndex);
 	m_audioSink. reset (new QAudioSink (currentDevice, m_settings));
-	QtAudio::Error err = m_audioSink -> error ();
+	auto err = m_audioSink -> error ();
 	if ((int)err != 0)
 	   fprintf (stderr, "Errorcode for new audiosink %d\n", (int)(err));
 	connect (m_audioSink. get (), &QAudioSink::stateChanged,

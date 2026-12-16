@@ -18,7 +18,7 @@ still applies, and essentially determines the structure of the software.
 
 This structure is reflected in the structure of the sourcetree:
 
- * a group of sources implements functionality for handling the radio input devices - tuning to a frequency, gain setting, reading in samples and making IQ samples with a rate of 2048000 S.s available,  i.e. "Input Handling";
+ * a group of source files implements functionality for handling the radio input devices - tuning to a frequency, gain setting, reading in samples and making IQ samples with a rate of 2048000 S.s available,  i.e. "Input Handling";
 
  * a second group of sources implements functions for the interpretation of the samples, transforming them into (soft) bits and building up a description of the payload of the datastream, i.e. the "Frontend";
 
@@ -29,7 +29,9 @@ This structure is reflected in the structure of the sourcetree:
 The Input Handling
 ----------------------------------------------------------------------------
 
-The directory "sources/devices" contains the sources for the various device handlers. Device handlers interface to device libraries for external radio devices (or process files), and deliver a sample stream of 2048000 IQ samples/second as input.
+The directory "sources/devices" contains the sources for the various device handlers.
+
+Device handlers interface to device libraries for external radio devices (or process files), and deliver a sample stream of 2048000 IQ samples/second as input.
 A device driver shows a (usually small) window with controls for e.g. gain and output to a file.
 
  * a class "deviceHandler" is the "mother" of all device handlers. It defines theinterface that should be implemented by device handlers, and it implements some common elements (i.e. a frame for the GUI element and the visibility of this frame) and some defaults. Device handlers inherit from the class "deviceHandler".
@@ -45,7 +47,8 @@ A device driver shows a (usually small) window with controls for e.g. gain and o
  * for each device that can be configured a subdirectory with a class derived from "deviceHandler" exists.
 
 Some devices (AIRspy and Pluto) are not capable of outputting samples
-with the required samplerate, in which case the device driver has to do dome  samplerate conversion.
+with the required samplerate, in which case the device driver has to do dome  samplerate conversion. Since the dump in xml format is using the device output
+directly, the sample rate in the dumps for these devices is NOT 2048000
 
 The Frontend
 ----------------------------------------------------------------------------
@@ -53,10 +56,25 @@ The Frontend
 The directory "sources/frontend" contains the sources implementing the
 front end functionality.  As mentioned, the front end implements the functionality for inputting a stream of samples from a device handler, doing the required synchronizations on that stream, converting samples to (soft) bits, building up a database with the descriptions of the services.
 
-One should realize that the input data consists of DAB frames, where a DAB frame contains three parts:
-  * a so-called NULL part followed by a data block with predefined contents usedfor synchronization;
-  * a few datablocks containing  data for the description of the content, i.e. the services;
-  * data blocks with the actual content, the data for services.
+One should realize that the input data consists of DAB frames.
+The total amount of samples per frame is 199608 samples, leading to
+  * a so-called NULL part of app 2600 samples,
+  * 76 datablocks, each with 2512 samples:
+     * a first block containing a predefined input, used for synchronization
+     * 3 datablocks, the so-called FIC (Fast Information Channel) blocks in which the content catalogue is encoded;
+     * 72 datablocks, i.e. the payload.
+
+Frontend files
+=========================================================================
+
+The classes impementing the front end are
+
+ * frontend-handler. In the current implementation this bases class has two derived classes
+     * etiProcessor, a single class used  translating the eti input and implementing the required functions for controlling the backends. 
+     * ofdmProcessor, the controlling class for receiving the raw input and generating soft bits as output.
+	
+Synchronixation of the input
+============================================================================
 
 The first step is synchronization, i.e. ensuring that the front end takes
 the right samples for converting them into bits, including correction for frequency errors of the tuning of the signal, the functionality is implemented by:
@@ -71,7 +89,12 @@ the exactposition of the first sample of the first datablock of a DAB frame;
  * The class "freqSyncer" then implements the search for the
 required correction of the tuned frequency. (Note that the actual correction of the frequency of the incoming sample stream is done in the "sampleReader" class);
 
-The second step is implemented by 
+From samples in the time domain to bits
+=========================================================================
+
+DAB uses OFDM encoding and decoding, meaning that the input sample stream
+is decoded by applying an FFT on the input block and translating the
+carriers (we are now in the frequency domain) to bits.
 
  * the class "ofdmDecoder" that implements the conversion from the samples in the subsequent datablocks of the DAB frame to a sequence of soft bits, soft bits are encoded in the range -127 .. 127.
 
@@ -83,24 +106,47 @@ The execution of the functionality is controlled by
 data blocks 2..4 for processing the FIC, i.e. the "catalog", and the
 softbits derived from the blocks 5 .. 76 to the backend.
 
-The decoding of the first three blocks, the so-called FIG/FIB decoding
-takes place in the code in the directory "fic-handler"
+Building the catalog
+=========================================================================
+The subdirectory fic-handling contains the sources for the classes impementing the processing of the FIC blocks.
 
- a class "ficHandler" takes its input - soft bits - from the ofdmHandler, applies deconvolution on the input and prepares segments with hard bits for
-processing by the fibDecoder.
+As mentioned, the blocks 2, 3 and 4 contain data for building the
+catalog.
+Building the catalog is in two steps, first the soft bits entering from
+the decoding process, are - using viterbi decoding - translated into
+hard bits, segments of 256 bits. This part is implemented  in a claaa
+FIChandler.
 
- * and a class "fibDecoder" - together with the class  "fibConfig" - implements the actual processing of the FIC data (i.e. the "FIG's").  A database (the class "fibConfig" and the class "ensemble") is filled,
-the GUI controller is informed ("signalled") about the ensemble and the services  that are described in the database, and the class provides functions  to inspect and extract attribute values of the services.
+The FIC handler passed the 256 bit segments - after appying a CRC check -
+on to the fib decoder.
+
+The fib decoder, the interpreting part implemented in a class fibdecoder,
+and a class containing the interpreted data, fibConfig, processes
+the 256 segments, called the FIB's.
+
+The FIBs are subdivided into FIG's, each FIG carries part of the data.
+Examples of FIG data is e.g. mapping the SID (service Identifier) to a
+particular subchannel, in another FIG a subchannel is described etc.
+
+The fibDecoder sends signals to the main driver program on encountering an
+ensemble name, a service name, the time, etc.
+
+The fibDecoder further contains a lot of functions for acquiring information
+about a service. I.e. given a service name, pass back the parameters for
+finding the data to be used for the execution of the service.
 
 The Backend
---------------------------------------------------------------------------
+============================================================================
 
 The directory "/sources/backend" contains the sources for the backend functionality.
+
+The class mscBackend also controls and maintains a stack of actual backends.
+Starting, stopping and feeding backends done by the functions in the class.
+
 DAB services are either "audio" or data oriented. For "audio", two modes are implemented, one for the "old" MP2 mode used for DAB services, and one for MP4, used for DAB+.
 For "data", Qt-DAB supports a few common data modes, Slides through MOT, IP, EPG, TDC and journaline.
 
-  * The class "mscHandler" is the interface class between the front end and the various backend "processors". It gets its input from the
-class "ofdmHandler" (i.e. the soft bits resulting from the conversion of the
+  * The class "mscHandler" is the interface class between the front end and the various backend "processors". It gets its input from the class "ofdmHandler" (i.e. the soft bits resulting from the conversion of the
 blocks 5 .. 76 of the DAB frames, as well as "instructions" from the
 GUI controller about the services that should run. The functions in the class build cokmplete CIF vectors (i.e. vectors of 55296 soft bits) containing the data for ALL services in the ensemble.
 Based on the instructions from the GUI controller, it instantiates (or kills) backend classes for the selected services, and it selects segments from the CIF vector and passes them on to backend "processors".
@@ -145,13 +191,14 @@ passes them on the the actual interpreter.
 
   * a class "tdc_dataHandler", for implementing the extraction of TPEG type data, most of which is protected by a security key. Frames of the data can ne send to a separate server;
 
-  * a **subdirectory** for EPG data, containing 
+  * a **subdirectory** for EPG/SPI data, containing 
 
      * a class epgCompiler, translating the binary encoded EPG segments to xml
 
      * a class xmlExtractor, that helps interpreting the xml data
 
-Note that handling the EPG data is done by functions in the GUI controller.
+Note that the actual handling of the EPG data is done by functions
+in the GUI controller.
 The binary encoded EPG segments are sent as MOT objects from the "motObject" class to the GUI controller.
 
 The GUI controller

@@ -156,7 +156,8 @@ void	converter_48000::dump (const float *buffer, int amount) {
 	for (int i = 0; i < 2 * amount; i ++)
 	   lBuf [i] = buffer [i] * 32768;
 	locker. lock ();
-	theWriter. write (lBuf, amount / 2);
+//	theWriter. write (lBuf, amount / 2);
+	theWriter. write (lBuf, amount);
 	locker. unlock ();
 }
 

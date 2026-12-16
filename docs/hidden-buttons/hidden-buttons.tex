@@ -23,23 +23,26 @@
 \bibliographystyle{plain}
 \addtocontents{toc}{\setcounter{tocdepth}{2}}
 \begin{document}
-\title{Hidden keys in Qt-DAB}
+\title{Hidden keys in Qt-DAB\
+(updated version)}
 \author{
 Jan van Katwijk, 
 Lazy Chair Computing \\
-The Netherlands}
+The Netherlands\\
+J.vanKatwijk at gmail}
 
 %\date{}
 \maketitle
 %\baselineskip 22pt
 \ \\
-In recent versions of Qt-DAB some buttons were removed, and the functionality replaced by clickable labels or icons. This was done - mainly - to bring some
+In recent versions of Qt-DAB some buttons were removed, with the functionality replaced by clickable labels or icons. This was done - mainly - to bring some
 functionality to the main window without adding an enormous list of buttons.
 \begin{center}
 \includegraphics[width=140mm]{qt-dab-7.4-a.png}
 \end{center}
 \par
-In this document we briefly specify the {\em clickable elements}, all {\em clickable labels} in Qt,  in the main window of Qt-DAB.
+In this document we briefly describe the {\em clickable elements},
+ {\em clickable labels} in Qt,  in the main window of Qt-DAB.
 
 \newpage
 \section{The top line}
@@ -49,12 +52,12 @@ In this document we briefly specify the {\em clickable elements}, all {\em click
 \end{center}
 The {\em ensemble name} as specified on the top left is written onto a {\em clickable label}.
 \par
-Clicking with the {\em left hand} mouse button on this area (assuming Qt-DAB already decoded the ensemble name) shows (or - if visible - hideas) the content table as show below.
+  * Clicking with the {\em left hand} mouse button on this area (assuming Qt-DAB already decoded the ensemble name) shows (or - if visible - hides) the content table as show below.
 \begin{center}
 \includegraphics[width=110mm]{content-table.png}
 \end{center}
 \par
-Clicking with the {\em right hand} mouse button on the ensemble name, again under the assumption that an ensemble was detected, starts - or stops - dumping the input samples into a file.
+  * Clicking with the {\em right hand} mouse button on the ensemble name, again under the assumption that an ensemble was detected, starts - or stops - dumping the input samples into a file.
 First a menu appears where a filename ca be specified, then a small window appears, showing the progress of the dumping.
 \begin{center}
 \includegraphics[width=100mm]{dump-window.png}
@@ -63,7 +66,7 @@ The {\em configuration and control} window contains a selector labeled
 {\em input dump in xml} (set by default) that - when set tells Qt-DAB to use the xml format for dumping, if not set the PCM (i.e. ".wav") is used. Note that Qt-DAB is perfectly able to generate (and read back) PCM type files larger than 4 Gb.
 \paragraph{The copyright symbol}
 \begin{center}
-\includegraphics[width=80mm]{topline.png}
+\includegraphics[width=100mm]{topline.png}
 \end{center}
 The copyright symbol is written onto a clickable label, touching controls the visibility of a small window, showing some technical information and acknowledgements.
 \begin{center}
@@ -73,7 +76,7 @@ The copyright symbol is written onto a clickable label, touching controls the vi
 \begin{center}
 \includegraphics[width=80mm]{topline.png}
 \end{center}
-The {\em blue/yellow} icon is shown on a clickable label. Touching the label with the mouse instructs Qt-DAB to show in a separate window the directory (folder)
+The {\em blue/yellow} icon on the top line is displayed on a clickable label. Touching the label with the mouse instructs Qt-DAB to show in a separate window the directory (folder)
 {\em Qt-DAB-files-7}.
 Qt-DAB stores the data it generates in this directory or in subdirectories within this directory.
 
@@ -83,7 +86,7 @@ EPG/SPI data, i.e. icons and xml files for the time tables, are stored in
 subdirectories of the directory {\em EpgData}.
 
 \begin{center}
-\includegraphics[width=100mm]{dabfolder.png}
+\includegraphics[width=110mm]{dabfolder.png}
 \end{center}
 \paragraph{The blue icon}
 \begin{center}
@@ -98,15 +101,15 @@ The {\em small blue} icon is shown on a clickable label, touching the label with
 \includegraphics[width=80mm]{topline.png}
 \end{center}
 The indicator labeled {\em ews} - if shown - tells the ensemble may issue an
-emergency warning. The color {\em red} as shown here tells that such a warning
+emergency warning. The color {\em red} as shown here, tells that such a warning
 is being processed. 
 \paragraph{The spi indicator}
 \begin{center}
 \includegraphics[width=80mm]{topline.png}
 \end{center}
 The indicator labeled {\em spi} is shown on a clickable label.
-If shown, it tells that an EPG/SPI service was started automatically by Qt-DAB. The EOG.SPI service runs in the background.
-The indicator - if shown - controls the visibility of a small window displaying potential EPG (i.e. Electronic Program Guide) data for the ensemble.
+If the indicator is visible, it tells that an EPG/SPI service was started automatically by Qt-DAB. The EPG/SPI service runs in the background.
+The indicator - if shown - also controls the visibility of a small window displaying potential EPG (i.e. Electronic Program Guide) data for the ensemble.
 \begin{center}
 \includegraphics[width=50mm]{epg-window.png}
 \includegraphics[width=50mm]{timetable-window.png}
@@ -122,56 +125,78 @@ the string version of the Eid, a 4 digit hexadecimal number.
 \end{center}
 The SNR indicator at the top right of the window is displayed on a clickable label, touching it controls the visibility of a small separate window, showing the progress of the SNR in time
 \begin{center}
-\includegraphics[width=80mm]{snr-window.png}
+\includegraphics[width=120mm]{snr-window.png}
 \end{center}
 \section{The second line}
 \paragraph{The list/book style style indicator}
 \begin{center}
 \includegraphics[width=80mm]{second-line.png}
 \end{center}
-The {\em list/bool style} icon on the second line is displayed on a clickable label, touching it controls the visibility of the {\em technical data}, where info on the selected audio service is displayed.
+The {\em list/bool style} icon on the second line of the middle section of the main window, is displayed on a clickable label, touching it controls the visibility of the {\em technical data}, where info on the selected audio service is displayed.
 Since version 7.3.0 the technical window is part of the main window, but its
 visibility is controlled.
 \begin{center}
-\includegraphics[width=120mm]{qt-dab-7.4-a.png}
-\includegraphics[width=120mm]{qt-dab-7.4-b.png}
+\includegraphics[width=115mm]{qt-dab-7.4-a.png}
+\includegraphics[width=115mm]{qt-dab-7.4-b.png}
 \end{center}
-\paragraph{The EPG indicator}
+\paragraph{The epg indicator}
 \begin{center}
 \includegraphics[width=80mm]{second-line.png}
 \end{center}
 
-The {\em EPG indicator} is displayed on a clickable label.
-It is only showwn when a time table ebtry for the current day is available
-for the currently selected service. Clicking on it shows - if available -
+The {\em epg indicator} is displayed on a clickable label.
+It is only shown when a time table ebtry for the current day is available
+for the {\em\bf currently selected service}. Clicking on it shows - if available -
 the timetable.
 \begin{center}
-\includegraphics[width=50mm]{timetable-window.png}
+\includegraphics[width=60mm]{timetable-window.png}
 \end{center}
 \begin{center}
 \section{The third line}
 \includegraphics[width=80mm]{third-line.png}
 \end{center}
 \paragraph{The speaker symbol}
-The speaker symbol shows whether or not sound is emitted. The icon itself is - as the others mentioned here - displayed on a clickable label.
+The third line specifies the parameters for the audio output of the currently selected service.
+The {\em speaker symbol}, at the far right of this line, shows whether or not sound is emitted. The icon itself is - as the others mentioned here - displayed on a clickable label.
 \par
-Touching with the {\em left hand} mouse button controls {\em muting} the audio. On clicking the audio is muted and the main window shows a counter telling the duration of muting the sound. Of course, clicking again stops muting.
+Touching with the {\em left hand} mouse button controls {\em muting}
+the audio output. On clicking the audio is muted and the main window shows a counter telling the duration of muting the sound. Of course, clicking again stops muting.
 \begin{center}
 \includegraphics[width=60mm]{muting-window.png}
 \end{center}
 \par
 When touching  with the the {\em right hand} mouse button, a small separate window shows where the (maximum) duration of muting can be set in minutes. As expected, clicking for a second time hides this window.
 \begin{center}
-\includegraphics[width=40mm]{muting-time.png}
+\includegraphics[width=60mm]{muting-time.png}
 \end{center}
+\section{The dynamic label}
+The dynamic label\footnote{Recall that the configuration and control window contains (a) a button to save the contents into a file, and (b) a button enabling/disabling DL2. If the latter is activated the title of songs - if DL2 is supported - is stored into a file in the Qt-DAB-files-7 directory},
+located below the slides area, contains the texts transmitted as PAD data in the service.
+\begin{center}
+\includegraphics[width=100mm]{dynamic-label.png}
+\end{center}
+ * Touching the dynamic label with clicking on the {\em left hand} mouse button tells Qt-DAB to extract a valid {\em www address} from the text and open de browser with that address.
+ *Touching the dynamic label with clicking on the {\em right hand} mouse button
+shows a small window where the text or a fragment of the text can be selected and saved.
+
+\begin{center}
+\includegraphics[width=100mm]{dynamic-label-2.png}
+\end{center}
+
 \section{The bottom line}
-\paragraph{Touching the transmitter line}
-The bottom line of the right (middle) part of the main window shows the name of one of the transmitters, detected by Qt-DAB in the current ensemble.
-The text is displayed on a clickable label, touching it controls the visibility of a separate window showing details of ALL transmitters detected in the current channel.
+\begin{center}
+\includegraphics[width=100mm]{the-bottom-line.png}
+\end{center}
+The bottom line shows two elements:
+
+  * the processor support used in Viterbi decoding. Usually I prefer just "scalar" as some older PC's do not have compatible support for SSE or AVX;
+
+  *  the name of one of the transmitters, detected by Qt-DAB in the current ensemble.  The text is displayed on a clickable label, touching it controls the visibility of a separate window showing details of ALL transmitters detected in the current channel.
 \begin{center}
 \includegraphics[width=140mm]{transmitter-window.png}
 \end{center}
-\paragraph{Coloring buttons}
+
+\section{Support for colors}
 Personally I want to have some control on the color of things, two different types of items come into mind, coloring the buttons and coloring the displays.
 Both are possible, the coloring the latter is discussed elsewhere.
 \begin{center}
