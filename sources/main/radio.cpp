@@ -1403,6 +1403,7 @@ void	RadioInterface::newAudio	(uint32_t amount, int rate,
 	   }
 	}
 //
+static int vertrager = 0;
 //	processing the audio
 	std::complex<int16_t> *vec = dynVec (std::complex<int16_t>, rate / 20);
 	while (theAudioBuffer. GetRingBufferReadAvailable () >= (uint32_t)rate / 20) {
@@ -1418,9 +1419,26 @@ void	RadioInterface::newAudio	(uint32_t amount, int rate,
 	   if (theDabStreamer != nullptr)
 	      theDabStreamer	-> audioOutput (tmpBuffer);
 #endif
-	   if (!muteTimer. isActive ())
+	   if (muteTimer. isActive ()) {
+	      int muteMode	= theConfigHandler -> get_muteMode ();
+	      switch (muteMode) {
+	         case LEFT_CHANNEL:
+	            for (int i = 0; i < tmpBuffer. size () / 2; i ++)
+	               tmpBuffer [2 * i] = 0;
+	            theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
+	            break;
+	         case RIGHT_CHANNEL:
+	            for (int i = 0; i < tmpBuffer. size () / 2; i ++)
+	               tmpBuffer [2 * i + 1] = 0;
+	            theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
+	            break;
+	         default:		// assume both
+	            continue;		//
+	      }
+	   }
+	   else  {
 	      theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
-	   static int vertrager = 0;
+	   }
 	   if (++vertrager > 2) {
 	      setPeakLevel (tmpBuffer);
 	      vertrager = 0;
@@ -1428,37 +1446,40 @@ void	RadioInterface::newAudio	(uint32_t amount, int rate,
 	}
 }
 
+
 void	RadioInterface::setPeakLevel (const std::vector<float> &samples) {
 float	absPeakLeft	= 0;
 float	absPeakRight	= 0;
 	for (uint32_t i = 0; i < samples. size () / 2; i ++) {
 	   const float absLeft  = std::abs (samples [2 * i]);
 	   const float absRight = std::abs (samples [2 * i + 1]);
+
+//	   absPeakLeft	+= absLeft;
+//	   absPeakRight	+= absRight;
 	   if (absLeft  > absPeakLeft)  
 	      absPeakLeft  = absLeft;
 	   if (absRight > absPeakRight)
 	      absPeakRight = absRight;
 	}
 
+//	absPeakLeft /= samples. size () / 2;
+//	absPeakRight /= samples. size () / 2;
+	
 	float leftDb  = (absPeakLeft  > 0.0f ?
-	                   20.0f * std::log10 (absPeakLeft)  : -40.0f);
+	                   20.0f * std::log10 (absPeakLeft / 2)  : -40.0f);
 	float rightDb = (absPeakRight > 0.0f ?
-	                   20.0f * std::log10 (absPeakRight) : -40.0f);
+	                   20.0f * std::log10 (absPeakRight / 2) : -40.0f);
 	showPeakLevel (leftDb, rightDb);
 }
 
 void	RadioInterface::showPeakLevel (float iPeakLeft, float iPeakRight) {
-//	auto peak_avr = [](float iPeak, float & ioPeakAvr) -> void {
-//	   ioPeakAvr = (iPeak > ioPeakAvr ? iPeak : ioPeakAvr - 0.5f /*decay*/);
-//	};
+static float oldPeakLeft = 0;
+static float oldPeakRight = 0;
 
-//	peak_avr (iPeakLeft,  peakLeftDamped);
-//	peak_avr (iPeakRight, peakRightDamped);
-
-//	leftChannel	-> setLevel (peakLeftDamped);
-//	rightChannel	-> setLevel (peakRightDamped);
-	leftChannel	-> setLevel (iPeakLeft);
-	rightChannel	-> setLevel (iPeakRight);
+	leftChannel	-> setLevel (0.7 * iPeakLeft + 0.3 * oldPeakLeft);
+	rightChannel	-> setLevel (0.7 * iPeakRight + 0.3 * oldPeakRight);
+	oldPeakLeft	= iPeakLeft;
+	oldPeakRight	= iPeakRight;
 }
 //
 /////////////////////////////////////////////////////////////////////////////

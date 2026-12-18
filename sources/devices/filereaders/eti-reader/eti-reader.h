@@ -47,7 +47,7 @@ virtual void		run		();
 	uint64_t	period;
 	std::atomic<bool>	running;
 	std::atomic<int>	newPosition;
-	uint8_t		rawDataBuffer [RAW_BUFFERSIZE];;
+	uint8_t		rawDataBuffer [RAW_BUFFERSIZE];
 	etiFiles	*parent;
 	int64_t		fileLength;
 	FILE		*filePointer;

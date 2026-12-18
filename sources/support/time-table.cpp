@@ -164,7 +164,6 @@ void	timeTableHandler::start (int dateOffset) {
 	   show ();
 	   return;
 	}
-	fprintf (stderr, "Er is information\n");
 	scheduleDescriptor d =
 	       process_schedule (theSchedule, currentDate, 
 	                         ensembleId, serviceId);
@@ -173,7 +172,6 @@ void	timeTableHandler::start (int dateOffset) {
 	}
 	display (d);
 	show ();
-	fprintf (stderr, "zichtbaar nu?\n");
 }
 
 scheduleDescriptor timeTableHandler::

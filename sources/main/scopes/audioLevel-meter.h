@@ -35,7 +35,6 @@ protected:
 	void	paintEvent (QPaintEvent *event) override;
 
 private:
-	QColor	colorMix (double level);
 	qreal m_level = 0.0;
 };
 

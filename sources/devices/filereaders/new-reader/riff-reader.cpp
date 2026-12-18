@@ -57,8 +57,8 @@ char header [5];
 
 	newPosition. store (0);
 	this	-> fileName	= fileName;
-        fread (header, 1, 4, filePointer);
-        fread (&segmentSize, 1, 4, filePointer);
+        (void)fread (header, 1, 4, filePointer);
+        (void)fread (&segmentSize, 1, 4, filePointer);
 //	fprintf (stderr, "segmentsize %d\n", segmentSize);
         if (QString (header) == "RIFF") 
 	   setupFor_wavType (segmentSize);
@@ -100,7 +100,7 @@ void	riffReader::setupFor_wavType (uint32_t segmentSize) {
 char header [5];
 
 	header [4] = 0;
-	fread (header, 1, 4, filePointer);
+	(void)fread (header, 1, 4, filePointer);
 //	fprintf (stderr, "Header %s\n", header);
 	if (QString (header) != "WAVE") {
 	   QString val =
@@ -108,15 +108,15 @@ char header [5];
            throw device_exception (val. toStdString ());
         }
 //      JUNK can be skipped
-        fread (header, 1, 4, filePointer);
+        (void)fread (header, 1, 4, filePointer);
         if (QString (header) == "JUNK") {
            int junkSize;
-           fread (&junkSize, 1, 4, filePointer);
+           (void)fread (&junkSize, 1, 4, filePointer);
 //	   fprintf (stderr, "junksize %d\n", junkSize);
            char *junkBuffer = dynVec (char, junkSize);
-           fread (junkBuffer, 1, junkSize, filePointer);
-//	   fread (&junkBuffer, 1, junkSize, filePointer);
-           fread (header, 1, 4, filePointer);
+           (void)fread (junkBuffer, 1, junkSize, filePointer);
+//	   (void)fread (&junkBuffer, 1, junkSize, filePointer);
+           (void)fread (header, 1, 4, filePointer);
         }
 
 	if (QString (header) != "fmt ") {
@@ -125,11 +125,11 @@ char header [5];
            throw device_exception (val. toStdString ());
         }
 	
-	fread (&segmentSize, 1, 4, filePointer);
+	(void)fread (&segmentSize, 1, 4, filePointer);
 //	save position of the fp
 	std::fpos_t pos;
 	std::fgetpos (filePointer, &pos);
-	fread (&formatTag, 1, sizeof (uint16_t), filePointer);
+	(void)fread (&formatTag, 1, sizeof (uint16_t), filePointer);
 	fread (&nrChannels, 1, sizeof (uint16_t), filePointer);
 	fread (&samplingRate, 1, 4, filePointer);
 //	fprintf (stderr, "%d %d %d\n", formatTag, nrChannels, samplingRate);

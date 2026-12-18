@@ -56,6 +56,18 @@ static struct {
 {"", 0}
 };
 
+static struct {
+	QString muteMode_name;
+	int	muteMode;
+} muteModes [] = {
+{"mute modes", -1},
+{"both channels", BOTH_CHANNELS},
+{"left channel", LEFT_CHANNEL},
+{"right channel", RIGHT_CHANNEL},
+{"", 0}
+};
+
+
 static
 int	index_for_key (int key) {
 	for (int i = 0; decoders [i]. decoderKey != 0; i ++)
@@ -113,6 +125,10 @@ int	index_for_key (int key) {
 	         this, &configHandler::handle_ewsSelector);
 	if (ews_allowed)
 	   ewsSelector	-> setChecked (true);
+
+	for (int i = 0; i < 4; i++)
+	   muteModeSelector	-> addItem (muteModes [i]. muteMode_name);
+	muteMode	= BOTH_CHANNELS;
 
 //	upload selector
 	int upload = value_i (dabSettings, CONFIG_HANDLER,
@@ -353,6 +369,13 @@ int	index_for_key (int key) {
 	connect (this, &configHandler::selectDecoder,
 	         myRadioInterface, &RadioInterface::selectDecoder);
 
+	connect (muteModeSelector,
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 2)
+                 &QComboBox::textActivated,
+#else
+                 qOverload<const QString &>(&QComboBox::activated),
+#endif
+                 this, &configHandler::handle_muteModeSelector);
 
 	this ->  correlationSelector -> addItem (FIRST_CORR);
 	this ->  correlationSelector -> addItem (MAX_CORR);
@@ -813,4 +836,16 @@ void	configHandler::handle_ewsSelector	(int k) {
 	                   "EWS_SELECTOR", ewsSelector -> isChecked () ? 1 : 0);
 }
 
+int	configHandler::get_muteMode	() {
+	return muteMode;
+}
+
+void	configHandler::handle_muteModeSelector	(const QString &s) {
+        for (int i = 0; !muteModes [i]. muteMode_name. isEmpty (); i ++)
+           if (muteModes [i]. muteMode_name == s) {
+              muteMode = muteModes [i]. muteMode;
+              break;
+           }
+	fprintf (stderr, "muteMode = %d\n", muteMode);     
+}
 

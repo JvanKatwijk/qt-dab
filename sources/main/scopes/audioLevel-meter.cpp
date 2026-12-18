@@ -1,6 +1,6 @@
 #
 /*
- *    Copyright (C)  2022 .. 2026
+ *    Copyright (C)  2016 .. 2026
  *    Jan van Katwijk (J.vanKatwijk@gmail.com)
  *    Lazy Chair Computing
  *
@@ -20,74 +20,36 @@
  *    along with Qt-DAB; if not, write to the Free Software
  *    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-#include "audioLevel-meter.h"
-#include <QPainter>
+//
+//	Google is your friend, a simple audioLevel meter
+#include	<QWidget>
+#include	<QPainter>
+#include	"audioLevel-meter.h"
 
-static
-struct {float	level;
-	uint32_t color;
-} colorStops [] = {
-	{0.00, 0x000000},
-	{0.30, 0x0000FF}, 
-	{0.40, 0x00FF00}, 
-	{0.50, 0x0FF000},
-	{1.00, 0xFF0000},
-};
-
-	audioLevel::audioLevel (QWidget *parent)
-	                                 : QWidget(parent) {
+	audioLevel::audioLevel (QWidget *parent):
+	                                      QWidget(parent) {
 	resize (6, 200);
 }
-void	audioLevel::setLevel (qreal level) {
-	level = (level + 20) * 6; 
-	if (m_level != level) {
-	   m_level = level;
-	   update();
-	}
+
+//
+//	Qt-DAB sends db values, the lowest app -80 db
+void 	audioLevel::setLevel (qreal level) {
+	level = (level + 60) / 60;
+        m_level = qBound (0.0f, level, 1.0f);
+        update (); // Triggers paintEvent
 }
 
-QColor	audioLevel::colorMix (double level) {
-int32_t p = 3;
+void	audioLevel::paintEvent (QPaintEvent *) {
+        QPainter painter (this);
+        painter. fillRect (rect(), Qt::black);
 
-	for (int i = 0; i < 5 - 1; i ++) {
-	   if (level <= colorStops [i + 1]. level) {
-	      p = i;
-	      break;
-	   }
-	}
+        int barHeight = static_cast<int> (height () * m_level);
+        QRect barRect (0, height() - barHeight, width (), barHeight);
 
-	double x0	= colorStops [p]. level;
-	QColor cx0 (colorStops [p]. color);
-	double x1	= colorStops [p + 1]. level;
-	QColor cx1 (colorStops [p + 1]. color);
-//	set up the mix
-	double  xx =  (level - x0) / (x1 - x0);
-	xx = xx < 0 ? 0 : xx >= 1 ? 1 : xx;
-	return {
-	   static_cast<int32_t>
-	            (cx0. red () + xx * (cx1. red () - cx0. red ())),
-	   static_cast<int32_t>
-	            (cx0. green () + xx * (cx1. green () - cx0. green ())),
-	   static_cast<int32_t>
-	            (cx0. blue ()  + xx * (cx1. blue () - cx0. blue () ))
-	};
+        QLinearGradient gradient (0, height(), 0, 0);
+        gradient.setColorAt (0.0,  Qt::green);
+        gradient.setColorAt (0.75, Qt::yellow);
+        gradient.setColorAt (1.0,  Qt::red);
+
+        painter.fillRect(barRect, gradient);
 }
-
-void	audioLevel::paintEvent (QPaintEvent *event) {
-Q_UNUSED(event);
-QPainter painter (this);
-
-	int base	= 0.7 * height ();
-	if (m_level > height ())
-	   m_level = height () - 1;
-	int level	= (height () - m_level);
-
-	for (int i = 0; i < level; i ++) {
-	   float currPos = float (i) / height ();
-	   painter. setPen (colorMix (currPos));
-	   int32_t Y_base = height () - i;
-	   painter. drawLine (0, Y_base,  width (), Y_base);
-	}
-}
-
-

@@ -36,6 +36,10 @@ class		QSettings;
 //	In this version, a separate config handler is introduced
 //	that - as the name suggests - controls the configWidget
 
+#define	BOTH_CHANNELS	1
+#define	LEFT_CHANNEL	2
+#define	RIGHT_CHANNEL	3
+
 class	configHandler: public superFrame, public Ui_configWidget {
 Q_OBJECT
 public:
@@ -80,6 +84,7 @@ public:
 	bool	get_saveSelection	();
 	bool	get_loadSelection	();
 
+	int	get_muteMode		();
 	void	reset_loadSelection	();
 private:
 	RadioInterface	*myRadioInterface;
@@ -89,6 +94,7 @@ private:
 	void		set_Colors		();
 	void		set_buttonColors	(QPushButton *b,
 	                                         const QString &buttonName);
+	int		muteMode;
 private slots:
 //	
 //	first the color setters
@@ -132,6 +138,8 @@ private slots:
 	void	handle_loadSelection_selector	(int);
 //	for the tracer
 	void	handle_tracerButton		();
+//	for handling mute modes
+	void	handle_muteModeSelector		(const QString &);
 
 signals:
 	void	selectDecoder		(int);
