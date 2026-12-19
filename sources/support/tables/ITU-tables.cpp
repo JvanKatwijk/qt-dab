@@ -25,10 +25,10 @@
 #include	"ITU-tables.h"
 
 
-//      ETSI TS 101 756 V2.2.1: Registered Tables
+//      ETSI TS 101 756 V2.5.1 (2025-06): Registered Tables
 //      for Extended Country Code, Country Id, Language Code,
 //      Program Type, User Application Type, Content Type
-//      https://www.etsi.org/deliver/etsi_ts/101700_101799/101756/02.02.01_60/ts_101756v020201p.pdf
+//      https://www.etsi.org/deliver/etsi_ts/101700_101799/101756/02.05.01_60/ts_101756v020501p.pdf
 
 //      ETSI TR 101 496-3 V1.1.2
 //      protection level/classes, ..
@@ -57,13 +57,8 @@ QString	getASCTy (int16_t ASCTy) {
 // from Table 2b
 QString	getDSCTy (uint16_t DSCTy) {
 	switch (DSCTy) {
-	   case 1:     return "Traffic Message CHannel (TMC)";
-	   case 2:     return "Emergency Warning System (EWS)";
-	   case 3:     return "Interactive Text Transmission System (ITTS)";
-	   case 4:     return "Paging";
 	   case 5:     return "Transparent Data Channel (TDC)";
 	   case 24:    return "MPEG-2 Transport Stream";
-	   case 59:    return "Embedded IP packets";
 	   case 60:    return "Multimedia Object Transfer (MOT)";
 	   case 61:    return "Proprietary service";
 	   default:    return "unknown";
@@ -73,19 +68,12 @@ QString	getDSCTy (uint16_t DSCTy) {
 //	11-bit from HandleFIG0Extension13, see ETSI TS 101 756 table 16
 QString	getUserApplicationType (int16_t appType) {
 	switch (appType) {
-	   case 1:     return "Dynamic labels (X-PAD only)";
 	   case 2:     return "MOT Slide Show";
-	   case 3:     return "MOT Broadcast Web Site";
 	   case 4:     return "TPEG";
-	   case 5:     return "DGPS";
-	   case 6:     return "TMC";
 	   case 7:     return "SPI, was EPG";
-	   case 8:     return "DAB Java";
 	   case 9:     return "DMB";
-	   case 0x00a: return "IPDC services";
-	   case 0x00b: return "Voice applications";
-	   case 0x00c: return "Middleware";
 	   case 0x00d: return "Filecasting";
+	   case 0x00e: return "FIS";
 	   case 0x44a: return "Journaline";
 	   default:    return "unknown";
 	}
@@ -150,12 +138,12 @@ ITU_countryCodes ITU_table_1  [] = {
 {0xE4, 0x0A, "ARM", "Armenia"},
 {0xE0, 0x0A, "AUT", "Austria"},
 {0xE3, 0x0B, "AZE", "Azerbaijan"},
-{0xE0, 0x0B, "AZR", "Azores"},
+{0xE4, 0x08, "AZR", "Azores"},
 {0xE0, 0x06, "BEL", "Belgium"},
 {0xE3, 0x0F, "BLR", "Belarus"},
-{0xE4, 0x0F, "BIH", "Bosnia"},
+{0xE4, 0x0F, "BIH", "Bosnia and Herzegovina"},
 {0xE1, 0x08, "BUL", "Bulgaria"},
-{0xE0, 0x0E, "CNR", "Canaries"},
+{0xE2, 0x0E, "CNR", "Canary Islands"},
 {0xE3, 0x0C, "HRV", "Croatia"},
 {0xE1, 0x02, "CYP", "Cyprus"},
 {0xE2, 0x02, "CZE", "Czech Republic"},
@@ -166,8 +154,8 @@ ITU_countryCodes ITU_table_1  [] = {
 {0xE1, 0x06, "FNL", "Finland"},
 {0xE1, 0x0F, "F",   "France"},
 {0xE4, 0x0C, "GEO", "Georgia"},
-{0xE0, 0x0D, "DE",   "Germany"},
-{0xE0, 0x01, "DE",   "Germany"},
+{0xE0, 0x0D, "D",    "Germany"},
+{0xE0, 0x01, "D",    "Germany"},
 {0xE1, 0x0A, "GIB", "Gibraltar"},
 {0xE1, 0x01, "GRC", "Greece"},
 {0xE0, 0x0B, "HNG", "Hungary"},
@@ -178,29 +166,28 @@ ITU_countryCodes ITU_table_1  [] = {
 {0xE0, 0x05, "I",   "Italy"},
 {0xE1, 0x05, "JOR", "Jordan"},
 {0xE3, 0x0D, "KAZ", "Kazakhstan"},
-{0xE4, 0x07, "---", "Kosovo"},
-{0xE4, 0x03, "KGZ", "Kyrgyzstan"},
+{0xE4, 0x07, "RKS", "Kosovo"},
+{0xE5, 0x03, "KGZ", "Kyrgyzstan"},
 {0xE3, 0x09, "LVA", "Latvia"},
 {0xE3, 0x0A, "LBN", "Lebanon"},
 {0xE1, 0x0D, "LBY", "Libya"},
 {0xE2, 0x09, "LIE", "Liechtenstein"},
 {0xE1, 0x07, "LUX", "Luxembourg"},
-{0xE4, 0x03, "MKD", "Macedonia"},
-{0xE2, 0x08, "MDR", "Madeira"},
+{0xE4, 0x03, "MKD", "Republic of North Macedonia"},
+{0xE4, 0x08, "MDR", "Madeira"},
 {0xE0, 0x0C, "MLT", "Malta"},
 {0xE4, 0x01, "MDA", "Moldova"},
 {0xE2, 0x0B, "MCO", "Monaco"},
 {0xE3, 0x01, "MNE", "Montenegro"},
 {0xE2, 0x01, "MRC", "Morocco"},
-{0xE3, 0x08, "NL", "Netherlands"},
-//{0xE3, 0x08, "HOL", "Netherlands"},
+{0xE3, 0x08, "HOL", "Netherlands"},
 {0xE2, 0x0F, "NOR", "Norway"},
-{0xE0, 0x08, "---", "Palestine"},
+{0xE0, 0x08, "-",   "Palestine"},
 {0xE2, 0x03, "POL", "Poland"},
 {0xE4, 0x08, "POR", "Portugal"},
 {0xE1, 0x0E, "ROU", "Romania"},
 {0xE0, 0x07, "RUS", "Russian Federation"},
-{0xE1, 0x03, "SM ", "San Marino"},
+{0xE1, 0x03, "SM",  "San Marino"},
 {0xE2, 0x0D, "SRB", "Serbia"},
 {0xE2, 0x05, "SVK", "Slovakia"},
 {0xE4, 0x09, "SVN", "Slovenia"},
@@ -213,20 +200,16 @@ ITU_countryCodes ITU_table_1  [] = {
 {0xE3, 0x03, "TUR", "Turkey"},
 {0xE4, 0x0E, "TKM", "Turkmenistan"},
 {0xE4, 0x06, "UKR", "Ukraine"},
-{0xE1, 0x0C, "GB",   "United Kingdom"},
 {0xE1, 0x0C, "G",   "United Kingdom"},
 {0xE4, 0x0B, "UZB", "Uzbekistan"},
 {0xE2, 0x04, "CVA", "Vatican"},
 {0xF0, 0x0A, "AFG", "Afghanistan"},
 {0xF0, 0x09, "ARS", "Saudi Arabia"},
-{0xF0, 0x01, "AU", "Australia"},
-//{0xF0, 0x01, "acc", "Australia"},
+{0xF0, 0x01, "acc", "Australia"},
 {0xF0, 0x02, "arn", "Australia"},
 {0xF0, 0x03, "acn", "Australia"},
 {0xF0, 0x04, "arq", "Australia"},
 {0xF0, 0x05, "arc", "Australia"},
-{0xF0, 0x06, "arw", "Australia"},
-{0xF0, 0x06, "arc", "Australia"},
 {0xF0, 0x06, "arw", "Australia"},
 {0xF0, 0x07, "arv", "Australia"},
 {0xF0, 0x08, "arf", "Australia"},
