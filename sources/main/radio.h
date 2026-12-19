@@ -392,6 +392,8 @@ private:
 	void			show_for_single_scan	();
 	void			show_for_continuous	();
 
+//	ews memory
+	int			prevStage;
 //	EPG extraction
 	void			process_epgData 	(const QString &,
                                                  	const QByteArray &);

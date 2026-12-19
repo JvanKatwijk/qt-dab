@@ -841,11 +841,11 @@ int	configHandler::get_muteMode	() {
 }
 
 void	configHandler::handle_muteModeSelector	(const QString &s) {
-        for (int i = 0; !muteModes [i]. muteMode_name. isEmpty (); i ++)
+        for (int i = 0; !muteModes [i]. muteMode_name. isEmpty (); i ++) {
            if (muteModes [i]. muteMode_name == s) {
               muteMode = muteModes [i]. muteMode;
               break;
            }
-	fprintf (stderr, "muteMode = %d\n", muteMode);     
+	}
 }
 

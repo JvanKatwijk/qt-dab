@@ -370,7 +370,7 @@ float sine, cosine;
 //	Computes both sin and cos in a single hardware
 //	instruction on many architectures
 
-#if defined(APPLE) && !defined(sincosf)
+#if defined(__APPLE__) && !defined(sincosf)
 	__sincosf (theta, &sine, &cosine);
 #else
 	::sincosf (theta, &sine, &cosine);  

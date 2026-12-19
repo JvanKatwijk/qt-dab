@@ -565,6 +565,7 @@ QString h;
 	previous_idle_time	= 0;
 	previous_total_time	= 0; 
 	numberofSeconds		= 0;
+	prevStage		= -1;
 //	crcLabel	-> setStyleSheet ("color : green");
 
 //	Connect the buttons for the color_settings
@@ -1423,17 +1424,20 @@ static int vertrager = 0;
 	      int muteMode	= theConfigHandler -> get_muteMode ();
 	      switch (muteMode) {
 	         case LEFT_CHANNEL:
-	            for (int i = 0; i < tmpBuffer. size () / 2; i ++)
+	            for (uint16_t i = 0; i < tmpBuffer. size () / 2; i ++)
 	               tmpBuffer [2 * i] = 0;
 	            theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
 	            break;
 	         case RIGHT_CHANNEL:
-	            for (int i = 0; i < tmpBuffer. size () / 2; i ++)
+	            for (uint16_t i = 0; i < tmpBuffer. size () / 2; i ++)
 	               tmpBuffer [2 * i + 1] = 0;
 	            theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
 	            break;
 	         default:		// assume both
-	            continue;		//
+	            for (uint16_t i = 0; i < tmpBuffer. size (); i ++) 
+	               tmpBuffer [i] = 0;
+	            theAudioPlayer -> audioOutput (tmpBuffer. data (), size);
+	           break;
 	      }
 	   }
 	   else  {
@@ -5109,7 +5113,6 @@ void	RadioInterface::signal_ews		(uint8_t phase,
 	                                         uint8_t incident,
 	                                         const QString &locString) {
 
-static int prevStage	= -1;
 
 //	fprintf (stderr, "phase = %d, stage = %d\n", phase, stage);
 	(void)incident;

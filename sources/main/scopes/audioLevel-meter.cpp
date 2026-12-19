@@ -34,7 +34,7 @@
 //
 //	Qt-DAB sends db values, the lowest app -80 db
 void 	audioLevel::setLevel (qreal level) {
-	level = (level + 60) / 60;
+	level = (level + 90) / 100;
         m_level = qBound (0.0f, level, 1.0f);
         update (); // Triggers paintEvent
 }
