@@ -1,11 +1,11 @@
 
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
-#define MyAppName "qt-dab-7.4.1.0"
-#define MyAppVersion "7.4.1.0"
+#define MyAppName "qt-dab-7.4.1.1"
+#define MyAppVersion "7.4.1.1"
 #define MyAppPublisher "Lazy Chair Computing"
 #define MyAppURL "https://github.com/JvanKatwijk/qt-dab"
-#define MyAppExeName "qt-dab-7.4.1.0.exe";
+#define MyAppExeName "qt-dab-7.4.1.1.exe";
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application.
@@ -21,9 +21,9 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={pf}\{#MyAppName}
 DisableProgramGroupPage=yes
-LicenseFile=D:\w64-programs\windows-dab64-qt\COPYRIGHT.this_software
-InfoBeforeFile=D:\w64-programs\windows-dab64-qt\preamble.txt
-OutputBaseFilename=setup-qt-dab-7.4.1.0
+LicenseFile=D:\w64-library\COPYRIGHT.this_software
+InfoBeforeFile=D:\w64-library\preamble.txt
+OutputBaseFilename=setup-qt-dab-7.4.1.1
 Compression=lzma
 SolidCompression=yes
 
@@ -34,7 +34,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "D:\w64-library\qt-dab-7.4.1.0.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "D:\w64-library\qt-dab-7.4.1.1.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\w64-library\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ;Source: "C:\Users\JvanK\Downloads\SDRplay_RSP_API-Windows-2.13.1.exe"; DestDir: "{app}"; AfterInstall : install_sdrplayApi
 
