@@ -1,4 +1,4 @@
-# Qt-DAB-7.4.1.0
+# Qt-DAB-7.4.1.1
 
 -------------------------------------------------------------------
 
@@ -16,7 +16,7 @@ Sources can be compiled for e.g. Raspberry and Mac.
 
 Table of Contents
 =================================================================
-* [What is new in Qt-DAB-7.4.1.0](#What-is-new-in-Qt-DAB-7.4.1.0)
+* [What is new in Qt-DAB-7.4.1.1](#What-is-new-in-Qt-DAB-7.4.1.1)
 * [Windows and scopes](#windows-and-scopes)
 * [Managing service lists](#new-managing-service-lists)
 * [Devices and device support](#devices-and-device-support)
@@ -32,8 +32,10 @@ Table of Contents
 * [Building on MaxOs NEW](#Building-on-MacOs-NEW)
 * [Copyright and acknowledgements](#copyright-and-acknowledgements)
 
-What is new in Qt-DAB-7.4.1.0
+What is new in Qt-DAB-7.4.1.1
 ======================================================================
+In Qt-DAB-7.4.1.1
+ * the volume meters on the main window were replaced
 In Qt-DAB-7.4.1.0
  * some internal changes were makem mainly related to PAD handling. PAD handling was revisited and is now able to process MSCdatagroups for journaline and start journaline if detected in the PAD sata.
  * sometimes a **www address** appears in the dynamic label. Clicking - left hand mouse button - on the dynamic label instructs Qt-DAB to search for www addresses and - if found one - start the systems browser to open the page the address is referring to.
