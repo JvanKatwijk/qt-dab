@@ -2565,10 +2565,13 @@ void	RadioInterface::startAudioservice (audiodata &ad) {
 	     findfileNames::epgName (path_for_epg,
 	                             channel. theDate, channel. Eid, s. SId);
 	if (fs::exists (ss. toUtf8 (). data ())) {
+	   ttLabel	-> show ();
 	   ttLabel	-> setStyleSheet ("font-weight: bold; color: magenta");
 	   connect (ttLabel, &clickablelabel::clicked_left,
 	            this, &RadioInterface::set_localTable);
 	}
+	else
+	   ttLabel	-> hide ();
 
 	theProcessMonitor. addProcess (s. serviceName, s. SId,
 	                               s. SCIds, s.subChId, false);

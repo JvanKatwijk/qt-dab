@@ -199,11 +199,16 @@ QDomElement epgCompiler::process_defaultLanguage (QDomDocument &doc,
 	                                             int  &index) {
 int endPoint	= setLength (v, index);
 QDomElement child;
+
 	child = doc. createElement ("defaultLanguage");
 	QString res;
-	for (int i = index; i < endPoint; i ++)
-	   res += QChar (v [i]);
-	
+	if (v [index] == 0x80) {
+	   index ++;
+	   res = fetchString (v, index, endPoint);
+	}
+	else
+	   res = fetchString (v, index, endPoint);
+
 	QDomText t = doc. createTextNode (res);
 	child. appendChild (t);
 	index = endPoint;
